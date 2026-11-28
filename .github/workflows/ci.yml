@@ -81,3 +81,87 @@ jobs:
       # network). A package that was safe when added can have an advisory
       # published later; this turns the next build red until it's upgraded.
       - run: make audit
+
+  # Deploys a green main to Cloud Run. Runs only for pushes to main, only after
+  # `check` passes, and is the only job allowed to request GitHub's OIDC token —
+  # which Google accepts only for this repository's main branch, on push
+  # (workload identity federation), so no cloud key is stored anywhere.
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      id-token: write
+
+    # One deploy at a time; a second push waits rather than racing. Never
+    # cancelled part-way: stopping mid-migration is worse than a failed deploy.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    env:
+      PROJECT_ID: project-54801f30-fbb1-4894-a4e
+      REGION: us-east5
+      SERVICE: upskill-to-ai
+      MIGRATE_JOB: upskill-to-ai-migrate
+      # Tagged with the full commit SHA: the registry's tags are immutable,
+      # so this name always means exactly this commit's image.
+      IMAGE: us-east5-docker.pkg.dev/project-54801f30-fbb1-4894-a4e/upskill-to-ai/app:${{ github.sha }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/458541133948/locations/global/workloadIdentityPools/github/providers/upskill-to-ai
+          service_account: github-deployer@project-54801f30-fbb1-4894-a4e.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      # Re-running a deploy for the same commit reuses its image: the tag
+      # already exists and can't be pushed again.
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker us-east5-docker.pkg.dev --quiet
+          if gcloud artifacts docker images describe "$IMAGE" >/dev/null 2>&1; then
+            echo "Image for this commit already exists; reusing it."
+          else
+            docker build -t "$IMAGE" .
+            docker push "$IMAGE"
+          fi
+
+      # Migrations run as their own job, from the same image, before any new
+      # code serves traffic — never on app startup.
+      - name: Run migrations
+        run: |
+          gcloud run jobs update "$MIGRATE_JOB" --image "$IMAGE" --region "$REGION" --project "$PROJECT_ID"
+          gcloud run jobs execute "$MIGRATE_JOB" --region "$REGION" --project "$PROJECT_ID" --wait
+
+      # The new version starts with no visitors, under the "candidate" tag,
+      # which gives it its own private address for checking first.
+      - name: Deploy the new version without traffic
+        run: |
+          gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" --project "$PROJECT_ID" \
+            --no-traffic --tag candidate
+
+      # If any check fails, the job stops here and visitors stay on the
+      # previous version.
+      - name: Smoke-test the new version
+        run: |
+          url=$(gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT_ID" \
+            --format=json | jq -r '.status.traffic[] | select(.tag == "candidate") | .url')
+          echo "Testing $url"
+          curl -fsS "$url/health" | grep -q '"environment":"production"'
+          curl -fsS -o /dev/null "$url/"
+          curl -fsS -o /dev/null "$url/curriculum"
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$url/docs")" = "404"
+          echo "Smoke test passed."
+
+      - name: Send all visitors to the new version
+        run: |
+          gcloud run services update-traffic "$SERVICE" --to-latest --region "$REGION" --project "$PROJECT_ID"
