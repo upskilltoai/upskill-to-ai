@@ -89,4 +89,10 @@ RUN useradd --create-home --uid 1000 appuser
 USER appuser
 
 ENV PATH="/app/.venv/bin:$PATH"
+
+# The commit this image was built from, reported by /health. Set by the deploy
+# pipeline (--build-arg APP_VERSION=<sha>); "dev" for local builds. Last, so a
+# new value only changes this final layer.
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

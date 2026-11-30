@@ -131,7 +131,7 @@ jobs:
           if gcloud artifacts docker images describe "$IMAGE" >/dev/null 2>&1; then
             echo "Image for this commit already exists; reusing it."
           else
-            docker build -t "$IMAGE" .
+            docker build --build-arg APP_VERSION="$GITHUB_SHA" -t "$IMAGE" .
             docker push "$IMAGE"
           fi
 
@@ -156,7 +156,11 @@ jobs:
           url=$(gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT_ID" \
             --format=json | jq -r '.status.traffic[] | select(.tag == "candidate") | .url')
           echo "Testing $url"
-          curl -fsS "$url/health" | grep -q '"environment":"production"'
+          health=$(curl -fsS "$url/health")
+          echo "$health"
+          echo "$health" | grep -q '"environment":"production"'
+          # The candidate must be exactly the commit just built.
+          echo "$health" | grep -q "\"version\":\"$GITHUB_SHA\""
           curl -fsS -o /dev/null "$url/"
           curl -fsS -o /dev/null "$url/curriculum"
           test "$(curl -s -o /dev/null -w '%{http_code}' "$url/docs")" = "404"

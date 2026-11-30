@@ -7,6 +7,11 @@ class Settings(BaseSettings):
 
     environment: str = "development"
 
+    # Which commit this build is. The deploy pipeline passes the commit SHA into
+    # the image (APP_VERSION); anywhere else it's "dev". /health reports it, so
+    # anyone can see exactly what's running — not secret, the repo is public.
+    app_version: str = "dev"
+
     # Optional override for which compiled curriculum file to load. Unset by
     # default, meaning content/curriculum.json.
     curriculum_json_path: str | None = None

@@ -57,7 +57,11 @@ def not_found(request: Request, exc: StarletteHTTPException) -> Response:
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "environment": settings.environment}
+    return {
+        "status": "ok",
+        "environment": settings.environment,
+        "version": settings.app_version,
+    }
 
 
 @app.get("/")
