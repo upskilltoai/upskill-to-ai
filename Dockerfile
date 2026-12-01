@@ -1,7 +1,7 @@
 # Base image pinned by digest, not just the `python:3.14-slim` tag: a tag moves,
 # so two builds months apart could otherwise silently sit on different base
 # layers. Update deliberately, by replacing the digest.
-FROM python:3.14-slim@sha256:cd89c30eda26ee911a4611b18680086e0ea42e6f5f8cbe653d07fa7958c9cec8 AS build
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS build
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.3 /uv /uvx /bin/
 
@@ -40,7 +40,7 @@ COPY assets ./assets
 RUN uv run tailwindcss -i assets/css/input.css -o app/static/css/output.css --minify
 
 # ---- Runtime stage: only what's needed to actually run ----
-FROM python:3.14-slim@sha256:cd89c30eda26ee911a4611b18680086e0ea42e6f5f8cbe653d07fa7958c9cec8 AS runtime
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS runtime
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.3 /uv /uvx /bin/
 
