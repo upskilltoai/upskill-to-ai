@@ -12,9 +12,11 @@ Call `configure_logging()` once at startup, then anywhere:
     log = structlog.get_logger()
     log.info("capstone_submitted", learner_id=42, phase="phase1")
 
-Note: this configures the application's own log calls. Uvicorn's access logs
-still use its own plain-text format — routing those through structlog too is
-deferred until deployment, when a log aggregator is actually consuming them.
+Note: this configures the application's own log calls. Outside development,
+uvicorn's per-request access log is switched off: Cloud Run already logs every
+request itself, with severity, latency and the real path, while uvicorn's copy
+was unstructured text recording Google's internal proxy as the "client".
+Locally it stays on, since there it's the only request log.
 """
 
 from __future__ import annotations
@@ -45,3 +47,7 @@ def configure_logging() -> None:
         wrapper_class=structlog.make_filtering_bound_logger(logging.INFO),
         cache_logger_on_first_use=True,
     )
+
+    if settings.environment != "development":
+        # Access lines are logged at INFO; WARNING keeps any real problems.
+        logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
