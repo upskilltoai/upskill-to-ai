@@ -10,8 +10,19 @@ curriculum earns a certificate backed by that verified work.
 
 ## Status
 
-Design decisions are locked, Phase 1 content is complete, and the portal
-application is under active development.
+**Early build.** The portal already serves the curriculum; sign-in, progress
+tracking and verification come next. The platform is free to use.
+
+Where it stands (December 2026):
+
+- **Curriculum:** Phase 1, *AI and LLM Foundations*, is complete: 8 topics,
+  49 steps, about 25 hours of core material, ending in a capstone. Phases
+  2–10 follow.
+- **Portal:** serves the curriculum from the compiled content. Every change
+  is tested and security-scanned in CI, then deployed automatically to
+  Google Cloud Run.
+- **Next:** sign in with GitHub, then progress tracking, then automated
+  verification of capstone work.
 
 ## How it's structured
 
@@ -48,8 +59,9 @@ make css-watch
 ```
 
 `make css` builds it once without watching — useful for a one-off check.
-`make test` runs the test suite; `make check` runs the content build and the
-tests together, the command to run before a commit or push.
+`make test` runs the test suite; `make check` runs everything together (the
+content build, lint and formatting, type checks, and the tests), the command
+to run before a commit or push.
 
 ## License
 
