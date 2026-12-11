@@ -3,10 +3,10 @@
 A structured, verification-driven curriculum that takes a learner from
 programming competency to practicing **AI Engineer**.
 
-The differentiator is verification: no quizzes. Learners submit tangible
-proof of work — a repo, a live endpoint, a token, an eval result — and the
-portal checks it automatically. Completing the curriculum earns a
-certificate backed by that verified work.
+The differentiator is verification: every skill is proven with real work.
+Learners submit tangible proof of work — a repo, a live endpoint, a token,
+an eval result — and the portal checks it automatically. Completing the
+curriculum earns a certificate backed by that verified work.
 
 ## Status
 
