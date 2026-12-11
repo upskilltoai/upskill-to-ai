@@ -8,6 +8,7 @@ the *real* curriculum, checking only that every page renders, never wording.
 """
 
 import uuid
+from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
@@ -130,10 +131,20 @@ TEST_CURRICULUM = Curriculum.model_validate(
 
 
 @pytest.fixture
-def test_curriculum(monkeypatch: pytest.MonkeyPatch) -> Curriculum:
-    """Swap the test curriculum in for one test; monkeypatch puts the real one back."""
-    monkeypatch.setattr(app.state, "curriculum", TEST_CURRICULUM)
-    return TEST_CURRICULUM
+def test_curriculum() -> Iterator[Curriculum]:
+    """Swap the test curriculum in for one test, then put the real one back.
+
+    Done by hand rather than with `monkeypatch.setattr`: Starlette's `State`
+    keeps its values in an internal dict, and pytest 9.2's monkeypatch reads
+    that as "the attribute never existed" and deletes it on undo — every later
+    test then finds no curriculum at all.
+    """
+    real = app.state.curriculum
+    app.state.curriculum = TEST_CURRICULUM
+    try:
+        yield TEST_CURRICULUM
+    finally:
+        app.state.curriculum = real
 
 
 def test_curriculum_index_lists_phases(test_curriculum):
