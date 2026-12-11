@@ -3,8 +3,9 @@
 #
 # This repo is public and accepts pull requests from forks, so the workflow
 # assumes untrusted code:
-# - triggered by `push` and `pull_request` only — never `pull_request_target`,
-#   which would run a fork's code with this repo's permissions and secrets;
+# - triggered by `push`, `pull_request` and a weekly `schedule` only — never
+#   `pull_request_target`, which would run a fork's code with this repo's
+#   permissions and secrets;
 # - the job's token can only read the repo;
 # - no secrets are used anywhere;
 # - third-party actions are pinned to a full commit SHA. A tag such as `v7`
@@ -17,6 +18,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly, even with no push: a security advisory published against a
+  # package already on main turns `make audit` red without anyone changing
+  # anything, and a push-only CI wouldn't notice until the next push.
+  # Mondays 09:30 UTC (off the top of the hour, when GitHub queues are
+  # busiest). Runs `check` only; `deploy` stays push-only. Failure emails go
+  # to whoever last edited this cron line, and GitHub pauses schedules in a
+  # public repo after 60 days with no activity.
+  schedule:
+    - cron: "30 9 * * 1"
 
 permissions:
   contents: read

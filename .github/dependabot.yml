@@ -2,9 +2,11 @@
 # each, and only green ones get merged. Pins keep builds reproducible, but they
 # also never pick up fixes on their own — this is what moves them forward.
 #
-# Monthly and grouped: one small batch to review, not a stream of PRs.
-# Security fixes don't wait for the schedule: Dependabot security updates
-# (enabled in the repo settings) open those immediately, as separate PRs.
+# Monthly and grouped (the base image weekly): one small batch to review,
+# not a stream of PRs. Security fixes don't wait for the schedule: Dependabot
+# security updates open those immediately, as separate PRs, but only for
+# packages GitHub's dependency graph can see, so the graph must be switched
+# on in the repo settings. CI's weekly `make audit` covers the gap either way.
 #
 # cooldown: don't propose a release until it's 7 days old. Compromised
 # releases of popular packages are usually caught and pulled within days;
@@ -59,10 +61,14 @@ updates:
 
   # The Dockerfile's base image. It's pinned by digest, which also freezes its
   # OS packages: without this, security patches never reach the image.
+  # Weekly, unlike the rest: python:3.14-slim is rebuilt often, so a monthly
+  # PR is usually out of date before it's merged (December's was replaced
+  # by a newer build while it waited, and Dependabot closed it without
+  # offering the new one).
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
-      interval: "monthly"
+      interval: "weekly"
     # Only new builds of the same Python (fresh digests of python:3.14-slim).
     # Moving to 3.15 is a deliberate decision made in five places at once
     # (.python-version, pyproject, ruff, pyright, this image) — never a
