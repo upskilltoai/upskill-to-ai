@@ -10,6 +10,9 @@ PORTAL-BUILD-PLAN.md
 TECH-STACK-BACKLOG.md
 learning-notes/
 
+# Personal planning docs
+personal/
+
 # Secrets
 .env
 .env.*
