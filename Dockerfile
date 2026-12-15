@@ -95,4 +95,14 @@ ENV PATH="/app/.venv/bin:$PATH"
 # new value only changes this final layer.
 ARG APP_VERSION=dev
 ENV APP_VERSION=$APP_VERSION
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+# Cloud Run's front end takes the visitor's HTTPS request and passes it on as
+# plain HTTP, noting the original scheme in X-Forwarded-Proto. Uvicorn only
+# believes that note from addresses it trusts (127.0.0.1 by default), so
+# without this the app thinks every request is http:// and writes its
+# redirects that way. "*" is safe for the scheme because every request reaches
+# the container through Google's front end. It also makes uvicorn believe
+# X-Forwarded-For, the visitor's address, which a visitor can fake: nothing
+# reads it today, and anything that does later (rate limiting) must use the
+# address Cloudflare reports in CF-Connecting-IP instead.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--forwarded-allow-ips", "*"]

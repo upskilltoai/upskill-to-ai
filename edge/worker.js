@@ -28,9 +28,8 @@ export default {
     const upstream = await fetch(forwarded, { redirect: "manual" });
 
     // The app writes redirect addresses using the host it was called on,
-    // which is the service's own address (and as http://, since the app
-    // doesn't yet trust Cloud Run's note that the visitor used HTTPS). Point
-    // those back at the visitor's domain, so nobody lands on run.app.
+    // which is the service's own address. Point those back at the visitor's
+    // domain, so nobody lands on run.app.
     const location = upstream.headers.get("Location");
     if (location === null) {
       return upstream;

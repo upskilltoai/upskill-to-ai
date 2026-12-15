@@ -48,8 +48,11 @@ jobs:
       # Same image and credentials as docker-compose.yml, so the app's default
       # DATABASE_URL (localhost:5432, user upskill) reaches it unchanged and the
       # test suite builds its own upskill_test database from there.
+      # Pulled through Google's Docker Hub mirror: the official image, same
+      # digest, but not subject to Docker Hub's rate limits and bot checks,
+      # one of which failed a run on 2026-12-15 before any code ran.
       postgres:
-        image: postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_USER: upskill
           POSTGRES_PASSWORD: upskill
