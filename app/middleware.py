@@ -49,6 +49,15 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         # Send the full URL as referrer only within this site.
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
 
+        # Search engines should list the site only at its public domain.
+        # Requests through the Cloudflare Worker (edge/worker.js) carry
+        # X-Forwarded-Host; one without it reached the service's own run.app
+        # address directly, a duplicate copy, so ask search engines to leave
+        # it out. (Local development has no Worker either, so it gets the
+        # header too, which is harmless.)
+        if "x-forwarded-host" not in request.headers:
+            response.headers["X-Robots-Tag"] = "noindex"
+
         # HSTS tells a browser to only ever use HTTPS for this host. Setting it
         # in local development would make the browser force https://localhost,
         # which has no certificate and simply breaks — so production only.

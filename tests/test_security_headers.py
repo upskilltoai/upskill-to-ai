@@ -35,3 +35,18 @@ def test_hsts_absent_in_development():
     # so it is deliberately only sent outside development.
     response = client.get("/")
     assert "strict-transport-security" not in response.headers
+
+
+def test_noindex_when_reached_directly():
+    # No X-Forwarded-Host means the request came straight to the service's
+    # run.app address, not through the Cloudflare Worker: a duplicate copy
+    # of the site that search engines shouldn't list.
+    response = client.get("/")
+    assert response.headers["x-robots-tag"] == "noindex"
+
+
+def test_no_noindex_through_the_public_domain():
+    # The Worker sets X-Forwarded-Host, so pages served at upskilltoai.ca
+    # stay indexable.
+    response = client.get("/", headers={"X-Forwarded-Host": "upskilltoai.ca"})
+    assert "x-robots-tag" not in response.headers

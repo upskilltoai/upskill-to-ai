@@ -19,9 +19,13 @@ export default {
     // browser rather than following it here. It's set explicitly because
     // Workers reject redirects by default from 2026-12-22.
     const target = new URL(visitor.pathname + visitor.search, ORIGIN);
-    const upstream = await fetch(new Request(target, request), {
-      redirect: "manual",
-    });
+    const forwarded = new Request(target, request);
+    // Tells the app which domain the visitor asked for. Cloud Run is always
+    // called at its own address, so without this the app can't tell a visit
+    // to upskilltoai.ca from a direct visit to run.app; it marks the direct
+    // ones `noindex` (app/middleware.py).
+    forwarded.headers.set("X-Forwarded-Host", visitor.host);
+    const upstream = await fetch(forwarded, { redirect: "manual" });
 
     // The app writes redirect addresses using the host it was called on,
     // which is the service's own address (and as http://, since the app
