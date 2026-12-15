@@ -3,6 +3,8 @@
 A structured, verification-driven curriculum that takes a learner from
 programming competency to practicing **AI Engineer**.
 
+**Live at [upskilltoai.ca](https://upskilltoai.ca).**
+
 The differentiator is verification: every skill is proven with real work.
 Learners submit tangible proof of work — a repo, a live endpoint, a token,
 an eval result — and the portal checks it automatically. Completing the
@@ -10,8 +12,9 @@ curriculum earns a certificate backed by that verified work.
 
 ## Status
 
-**Early build.** The portal already serves the curriculum; sign-in, progress
-tracking and verification come next. The platform is free to use.
+**Early build.** The portal already serves the curriculum at
+[upskilltoai.ca](https://upskilltoai.ca); sign-in, progress tracking and
+verification come next. The platform is free to use.
 
 Where it stands (December 2026):
 
