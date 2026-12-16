@@ -12,7 +12,7 @@
 .PHONY: help dev css css-watch content content-dev uuids compile schemas \
 	db db-shell migrate migration migrate-status \
 	check check-generated test lint format typecheck audit \
-	docker-build compose-up compose-down compose-logs
+	docker-build
 
 CSS_IN  := assets/css/input.css
 CSS_OUT := app/static/css/output.css
@@ -115,12 +115,3 @@ audit:  ## Scan dependencies for known vulnerabilities
 
 docker-build:  ## Build the production image on its own, to check it builds
 	@docker build -t $(IMAGE) .
-
-compose-up:  ## Build and start app + Postgres together — visit http://localhost:8000
-	@docker compose up -d --build
-
-compose-down:  ## Stop and remove app + Postgres (keeps the Postgres data volume)
-	@docker compose down
-
-compose-logs:  ## Follow every service's logs together
-	@docker compose logs -f

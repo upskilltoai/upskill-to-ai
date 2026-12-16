@@ -4,8 +4,6 @@ version = "0.1.0"
 description = "A verification-driven curriculum that takes a learner from programming competency to practicing AI Engineer."
 requires-python = ">=3.14"
 dependencies = [
-    "pyyaml>=6.0",
-    "ruamel-yaml>=0.18",
     "fastapi>=0.141.1",
     "uvicorn[standard]>=0.52.4",
     "pydantic-settings>=2.15.0",
@@ -25,6 +23,8 @@ dev = [
     "pyright>=1.1.414",
     "pytailwindcss>=0.3.1",
     "pytest>=9.1.1",
+    "pyyaml>=6.0",
+    "ruamel-yaml>=0.18",
     "ruff>=0.16.8",
 ]
 

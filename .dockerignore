@@ -30,6 +30,7 @@ PROJECT-CHECKLIST.md
 PORTAL-BUILD-PLAN.md
 TECH-STACK-BACKLOG.md
 learning-notes/
+personal/
 
 # Generated fresh inside the build itself — never needed from the host
 app/static/css/output.css

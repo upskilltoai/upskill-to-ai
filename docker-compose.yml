@@ -1,14 +1,7 @@
+# Local Postgres for development and the database tests (`make db`). The app
+# itself runs on the host (`make dev`); the production image is built and
+# smoke-tested by CI before every deploy, so there's no app service here.
 services:
-  app:
-    build: .
-    image: upskill-to-ai
-    ports:
-      - "8000:8000"
-    environment:
-      - ENVIRONMENT=development
-    depends_on:
-      - db
-
   db:
     image: postgres:16
     environment:
