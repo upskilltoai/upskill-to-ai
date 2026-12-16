@@ -35,7 +35,7 @@ def _curriculum() -> Curriculum:
         topics=[_topic("first-topic")],
         estimated_minutes=1,
     )
-    return Curriculum(version=1, generated_at="2026-01-01T00:00:00", phases=[phase])
+    return Curriculum(version=1, phases=[phase])
 
 
 def test_get_phase_found():

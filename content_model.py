@@ -171,5 +171,4 @@ class Curriculum(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     version: int = Field(ge=1)
-    generated_at: str
     phases: list[CompiledPhase] = Field(min_length=1)

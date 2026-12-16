@@ -30,7 +30,6 @@ def _step(order: int, **fields) -> dict:
 TEST_CURRICULUM = Curriculum.model_validate(
     {
         "version": 1,
-        "generated_at": "2026-01-01T00:00:00",
         "phases": [
             {
                 "uuid": _id(),

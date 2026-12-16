@@ -29,9 +29,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import yaml
 from pydantic import BaseModel, ValidationError
@@ -48,13 +46,6 @@ DEV_OUTPUT = CONTENT / "curriculum.dev.json"
 sys.path.insert(0, str(ROOT))
 
 from content_model import Phase, Topic  # noqa: E402
-
-# Named zone rather than a fixed offset: EST and EDT are the same zone at
-# different times of year, so "-05:00" would be wrong from March to November.
-# Naming the zone explicitly (rather than using the machine's local time) also
-# means a build produces the same wall-clock reading wherever it runs — a CI
-# runner set to UTC included.
-BUILD_TIMEZONE = ZoneInfo("America/New_York")
 
 
 class ContentError(Exception):
@@ -177,34 +168,21 @@ def build_phase(phase_dir: Path) -> dict:
 
 
 def write_artifact(output: Path, version: int, phases: list[dict]) -> bool:
-    """Write the artifact, unless only its timestamp would change.
+    """Write the artifact, unless it would be identical to the file on disk.
 
-    `generated_at` records when the *content* last changed. Stamping the
-    current time on every build would change the file on every `make check`
-    even when no YAML did — a meaningless diff to commit or discard each
-    time. So the new artifact is first rendered with the existing file's
-    timestamp: if that is byte-identical to what's on disk, nothing changed
-    and nothing is written. Comparing the whole rendered text, rather than
-    picking fields, means any real change — content, `curriculum_version`,
-    even output formatting — still produces a fresh file. Returns whether
-    the file was written.
+    The artifact holds only what the content determines (no build timestamp),
+    so unchanged YAML renders byte-identical text. Writing only on a real
+    difference keeps `make check` from touching the file, and keeps its diff
+    meaningful: when `curriculum.json` changes, learners will see the change.
+    Returns whether the file was written.
     """
-
-    def render(generated_at: str) -> str:
-        artifact = {"version": version, "generated_at": generated_at, "phases": phases}
-        return json.dumps(artifact, indent=2, ensure_ascii=False) + "\n"
-
-    if output.exists():
-        existing = output.read_text(encoding="utf-8")
-        try:
-            previous = json.loads(existing)["generated_at"]
-        except json.JSONDecodeError, KeyError, TypeError:
-            previous = None  # unreadable or a different shape: just rewrite it
-        if previous is not None and render(previous) == existing:
-            return False
-
-    now = datetime.now(BUILD_TIMEZONE).isoformat(timespec="seconds")
-    output.write_text(render(now), encoding="utf-8")
+    rendered = (
+        json.dumps({"version": version, "phases": phases}, indent=2, ensure_ascii=False)
+        + "\n"
+    )
+    if output.exists() and output.read_text(encoding="utf-8") == rendered:
+        return False
+    output.write_text(rendered, encoding="utf-8")
     return True
 
 
