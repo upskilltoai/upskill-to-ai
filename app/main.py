@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request, Response
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -47,6 +48,13 @@ app.include_router(curriculum_router)
 @app.exception_handler(404)
 def not_found(request: Request, exc: StarletteHTTPException) -> Response:
     return templates.TemplateResponse(request, "404.html", status_code=404)
+
+
+# Browsers ask for /favicon.ico on their own, whatever the page links, so it's
+# answered here rather than only from /static/. Hidden from the API docs.
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> FileResponse:
+    return FileResponse("app/static/img/favicon.ico", media_type="image/x-icon")
 
 
 @app.get("/health")

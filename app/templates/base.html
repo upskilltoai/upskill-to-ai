@@ -25,6 +25,10 @@
   <meta property="og:url" content="{{ public_url(request.url.path) }}" />
   <link rel="canonical" href="{{ public_url(request.url.path) }}" />
   {% endblock %}
+  {# The ICO for browsers that can't use SVG icons (Safari); the SVG, sharp
+     at any size, for the rest. Made by `make favicon`. #}
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="{{ static_url('img/favicon.svg') }}" type="image/svg+xml" />
   <link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="{{ static_url('css/site.css') }}" />
 </head>

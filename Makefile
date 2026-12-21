@@ -12,7 +12,7 @@
 .PHONY: help dev content uuids compile schemas \
 	db db-shell migrate migration migrate-status \
 	check check-generated styles test lint format typecheck audit \
-	docker-build og-card
+	docker-build og-card favicon
 
 IMAGE := upskill-to-ai
 
@@ -108,6 +108,13 @@ og-card:  ## Render the link-preview card (scripts/og-card/card.html) to app/sta
 		--screenshot="$(CURDIR)/app/static/img/og-card.png" \
 		"file://$(CURDIR)/scripts/og-card/card.html" 2>/dev/null
 	@echo "✓ app/static/img/og-card.png"
+
+favicon:  ## Render app/static/img/favicon.svg to icon-256.png and the favicon.ico fallback
+	@"$(CHROME)" --headless=new --disable-gpu --hide-scrollbars --default-background-color=00000000 \
+		--force-device-scale-factor=0.5 --window-size=512,512 \
+		--screenshot="$(CURDIR)/app/static/img/icon-256.png" \
+		"file://$(CURDIR)/app/static/img/favicon.svg" 2>/dev/null
+	@uv run python scripts/make_favicon_ico.py app/static/img/icon-256.png app/static/img/favicon.ico
 
 ##@ Docker
 
