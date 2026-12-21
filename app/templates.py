@@ -7,18 +7,35 @@ and `app/logging.py` already follow.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi.templating import Jinja2Templates
 
 from app.config import settings
 
 templates = Jinja2Templates(directory="app/templates")
 
-# Added to the stylesheet's address as `?v=…` (see base.html). Cloudflare and
-# browsers cache static files for hours and know a file only by its address,
-# so a new address on every deploy (the commit, set by the deploy pipeline)
-# makes them fetch a changed stylesheet at once. "dev" locally, where nothing
-# caches for long anyway.
-templates.env.globals["asset_version"] = settings.app_version
+STATIC = Path("app/static")
+
+
+def static_url(path: str) -> str:
+    """The address of a static file, versioned so caches never serve a stale copy.
+
+    Cloudflare and browsers cache static files and know a file only by its
+    address, so a changed file needs a new one. Deployed, the version is the
+    commit (APP_VERSION, set by the deploy pipeline): every deploy gets fresh
+    addresses. Locally there's no commit ("dev"), so it's the file's
+    last-saved time instead; otherwise a browser keeps reusing an old copy
+    while you edit, since the dev server sends no caching instructions and
+    browsers guess.
+    """
+    version = settings.app_version
+    if version == "dev":
+        version = str(int((STATIC / path).stat().st_mtime))
+    return f"/static/{path}?v={version}"
+
+
+templates.env.globals["static_url"] = static_url
 
 
 def duration(minutes: int) -> str:

@@ -451,6 +451,11 @@ a.item:focus-visible {
   white-space: nowrap;
 }
 
+/* A chip in a row keeps its own width rather than filling its grid cell. */
+.item > .chip {
+  justify-self: start;
+}
+
 .item--soon .item__title {
   color: var(--muted);
   font-weight: 500;
@@ -677,6 +682,56 @@ a.item:focus-visible {
   margin-top: var(--space-10);
 }
 
+.home-section {
+  max-width: var(--width-site);
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-6);
+}
+
+.how-it-works {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-10);
+  border-top: var(--border) solid var(--line);
+  padding-top: var(--space-12);
+}
+
+.how-it-works h2 {
+  font-size: var(--text-h3);
+  margin-bottom: var(--space-2);
+}
+
+.how-it-works p {
+  color: var(--muted);
+}
+
+.band {
+  background: var(--canvas-alt);
+}
+
+.roadmap {
+  max-width: var(--width-read);
+  margin: 0 auto;
+}
+
+.roadmap > h2 {
+  font-size: var(--text-h1);
+  letter-spacing: var(--tracking-tighter);
+}
+
+.roadmap > p {
+  margin: var(--space-3) 0 var(--space-8);
+  font-size: var(--text-intro);
+  color: var(--muted);
+}
+
+.item__open {
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--accent-strong);
+  white-space: nowrap;
+}
+
 @media (max-width: 639px) {
   .read {
     padding: 0 var(--space-4);
@@ -688,5 +743,18 @@ a.item:focus-visible {
 
   .hero h1 {
     font-size: var(--text-hero-phone);
+  }
+
+  .home-section {
+    padding: var(--space-12) var(--space-4);
+  }
+
+  .how-it-works {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+
+  .roadmap > h2 {
+    font-size: var(--text-h1-phone);
   }
 }

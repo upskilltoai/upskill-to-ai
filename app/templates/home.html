@@ -1,10 +1,62 @@
 {% extends "base.html" %}
 
-{% block title %}Upskill to AI{% endblock %}
+{# Copy approved by Ranbir, 2026-12-21. Site copy is his to write or approve. #}
+
+{% block title %}Upskill to AI — From software engineer to AI engineer{% endblock %}
 
 {% block content %}
+{% set first_phase = phases[0] %}
 <section class="hero">
-  <h1>Upskill to AI</h1>
-  <p>A structured, verification-driven curriculum that takes a learner from programming competency to practicing AI Engineer.</p>
+  <h1>From software engineer to AI engineer.</h1>
+  <p>A free, step-by-step path from your first API call to production AI applications, built one project at a time.</p>
+  <div class="hero__actions">
+    <a href="/curriculum/{{ first_phase.slug }}" class="btn-primary">Start Phase {{ first_phase.order }}</a>
+  </div>
+</section>
+
+<section class="home-section" aria-label="How it works">
+  <div class="how-it-works">
+    <div>
+      <h2>Learn</h2>
+      <p>Short steps you can finish in one sitting, each linking to a resource that's been checked by hand.</p>
+    </div>
+    <div>
+      <h2>Build</h2>
+      <p>Each phase ends with a capstone, and together they add up to one application in your own GitHub repo.</p>
+    </div>
+    <div>
+      <h2>Prove it</h2>
+      <p>Your work is the proof. Capstones will be checked automatically, and your certificate will link to them.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="roadmap-heading">
+  <div class="home-section">
+    <div class="roadmap">
+      <h2 id="roadmap-heading">The path</h2>
+      <p>Phase 1 is open now. The rest are on the way.</p>
+      <ol class="item-list item-list--compact">
+        {% for phase in phases %}
+        <li>
+          <a class="item" href="/curriculum/{{ phase.slug }}">
+            <span class="item__num">{{ "%02d" | format(phase.order) }}</span>
+            <span class="item__title">{{ phase.name }}</span>
+            <span class="item__meta item__open">Open ›</span>
+          </a>
+        </li>
+        {% endfor %}
+        {% for planned in planned_phases %}
+        <li>
+          <div class="item item--soon">
+            <span class="item__num">{{ "%02d" | format(planned.order) }}</span>
+            <span class="item__title">{{ planned.name }}</span>
+            <span class="item__meta chip">Coming soon</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
 </section>
 {% endblock %}

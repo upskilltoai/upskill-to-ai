@@ -60,4 +60,11 @@ def health() -> dict[str, str]:
 
 @app.get("/")
 def home(request: Request):
-    return templates.TemplateResponse(request, "home.html")
+    # The roadmap and the "Start Phase 1" link come from the curriculum data,
+    # never typed into the template.
+    curriculum = request.app.state.curriculum
+    return templates.TemplateResponse(
+        request,
+        "home.html",
+        {"phases": curriculum.phases, "planned_phases": curriculum.planned_phases},
+    )
