@@ -159,6 +159,37 @@ class CompiledPhase(_PhaseFields):
     estimated_minutes: int = Field(ge=1)
 
 
+class PlannedPhase(BaseModel):
+    """A phase that's planned but not written yet: listed in
+    `content/curriculum.meta.yaml`, so pages can show the whole path (as
+    "Coming soon") without a phase name ever being typed into a template.
+    Only its place and its name, both already decided in docs/curriculum.md;
+    nothing about its content. It leaves the list when its content lands in
+    `content/phases/` (the compiler refuses a phase that's in both).
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    order: int = Field(ge=1)
+    name: str = Field(min_length=1)
+
+
+class CurriculumMeta(BaseModel):
+    """The *authored* shape of `content/curriculum.meta.yaml`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    curriculum_version: int = Field(ge=1)
+    planned_phases: list[PlannedPhase] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _planned_orders_are_unique(self) -> CurriculumMeta:
+        orders = [p.order for p in self.planned_phases]
+        if len(orders) != len(set(orders)):
+            raise ValueError("`planned_phases` lists the same order twice")
+        return self
+
+
 class Curriculum(BaseModel):
     """The compiled artifact's own shape — `content/curriculum.json` as a
     whole, not one phase or topic within it. Nothing has formally described
@@ -172,3 +203,12 @@ class Curriculum(BaseModel):
 
     version: int = Field(ge=1)
     phases: list[CompiledPhase] = Field(min_length=1)
+    planned_phases: list[PlannedPhase] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _each_phase_is_either_written_or_planned(self) -> Curriculum:
+        written = {p.order for p in self.phases}
+        both = sorted(p.order for p in self.planned_phases if p.order in written)
+        if both:
+            raise ValueError(f"phase(s) {both} are both written and planned")
+        return self

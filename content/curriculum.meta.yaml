@@ -4,4 +4,29 @@
 # produce a new compiled artifact — phases, topics, steps, objectives, or
 # resources. Once the version gate is built, the compiler will refuse to run
 # unless this value is strictly greater than the committed artifact's version.
-curriculum_version: 1
+curriculum_version: 2
+
+# Phases planned but not written yet. The site lists them as "Coming soon" so
+# a visitor sees the whole path. Only their place and name, as decided in
+# docs/curriculum.md; nothing about their content. When a phase's content
+# lands in content/phases/, remove it from this list: the compiler refuses a
+# phase that is both written and planned.
+planned_phases:
+  - order: 2
+    name: Prompting, Context and LLM APIs
+  - order: 3
+    name: Building AI-Powered Applications
+  - order: 4
+    name: Retrieval and RAG
+  - order: 5
+    name: Models, Providers and Fine-Tuning
+  - order: 6
+    name: Agents, Tool Use and Orchestration
+  - order: 7
+    name: Evaluation, Testing and Reliability
+  - order: 8
+    name: Deployment and Productionization
+  - order: 9
+    name: Security and Safety for AI Applications
+  - order: 10
+    name: Interview and Job Prep

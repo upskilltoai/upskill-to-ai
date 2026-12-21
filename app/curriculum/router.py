@@ -18,7 +18,9 @@ router = APIRouter()
 def curriculum_index(request: Request):
     curriculum = request.app.state.curriculum
     return templates.TemplateResponse(
-        request, "curriculum_index.html", {"phases": curriculum.phases}
+        request,
+        "curriculum_index.html",
+        {"phases": curriculum.phases, "planned_phases": curriculum.planned_phases},
     )
 
 

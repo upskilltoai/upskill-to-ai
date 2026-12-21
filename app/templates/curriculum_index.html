@@ -21,6 +21,17 @@
       </a>
     </li>
     {% endfor %}
+    {# Planned phases: named so the whole path is visible, but not links,
+       since there's nothing behind them yet. #}
+    {% for planned in planned_phases %}
+    <li>
+      <div class="item item--soon">
+        <span class="item__num">{{ "%02d" | format(planned.order) }}</span>
+        <span class="item__title">{{ planned.name }}</span>
+        <span class="chip">Coming soon</span>
+      </div>
+    </li>
+    {% endfor %}
   </ol>
 </div>
 {% endblock %}

@@ -43,7 +43,7 @@ OUTPUT = CONTENT / "curriculum.json"
 # itself on the import path, not ROOT, so the plain import would fail.
 sys.path.insert(0, str(ROOT))
 
-from content_model import Phase, Topic  # noqa: E402
+from content_model import CurriculumMeta, Phase, Topic  # noqa: E402
 
 
 class ContentError(Exception):
@@ -165,7 +165,29 @@ def build_phase(phase_dir: Path) -> dict:
     return phase
 
 
-def write_artifact(output: Path, version: int, phases: list[dict]) -> bool:
+def planned_phases_in_order(phases: list[dict], planned: list[dict]) -> list[dict]:
+    """The planned phases, sorted, refusing any that's also written.
+
+    A phase is either written (content/phases/) or planned (the meta file),
+    never both: when its content lands it must leave the planned list, or the
+    site would show it twice.
+    """
+    written = {p["order"] for p in phases}
+    both = sorted(p["order"] for p in planned if p["order"] in written)
+    if both:
+        raise ContentError(
+            f"Phase(s) {both} have content in content/phases/ and are still in "
+            "`planned_phases` in curriculum.meta.yaml. Remove them from that list."
+        )
+    return sorted(planned, key=lambda p: p["order"])
+
+
+def write_artifact(
+    output: Path,
+    version: int,
+    phases: list[dict],
+    planned_phases: list[dict] | None = None,
+) -> bool:
     """Write the artifact, unless it would be identical to the file on disk.
 
     The artifact holds only what the content determines (no build timestamp),
@@ -175,7 +197,15 @@ def write_artifact(output: Path, version: int, phases: list[dict]) -> bool:
     Returns whether the file was written.
     """
     rendered = (
-        json.dumps({"version": version, "phases": phases}, indent=2, ensure_ascii=False)
+        json.dumps(
+            {
+                "version": version,
+                "phases": phases,
+                "planned_phases": planned_phases or [],
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
         + "\n"
     )
     if output.exists() and output.read_text(encoding="utf-8") == rendered:
@@ -186,7 +216,8 @@ def write_artifact(output: Path, version: int, phases: list[dict]) -> bool:
 
 def main() -> int:
     try:
-        meta = load_yaml(CONTENT / "curriculum.meta.yaml")
+        meta_path = CONTENT / "curriculum.meta.yaml"
+        meta = validate(CurriculumMeta, load_yaml(meta_path), meta_path)
         version = meta["curriculum_version"]
 
         phase_dirs = sorted((CONTENT / "phases").glob("phase*"))
@@ -200,7 +231,9 @@ def main() -> int:
         for phase in phases:
             collect_uuids(phase, seen, phase["slug"])
 
-        written = write_artifact(OUTPUT, version, phases)
+        planned = planned_phases_in_order(phases, meta["planned_phases"])
+
+        written = write_artifact(OUTPUT, version, phases, planned)
 
     except ContentError as error:
         print(f"\n✗ {error}\n", file=sys.stderr)
@@ -217,6 +250,7 @@ def main() -> int:
         f"  {len(phases)} phase(s), {topics} topic(s), {objectives} objective(s), {steps} step(s)"
     )
     print(f"  {len(seen)} unique uuid(s), ~{hours:.0f}h of core content")
+    print(f"  {len(planned)} planned phase(s)")
     return 0
 
 

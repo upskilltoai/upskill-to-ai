@@ -35,7 +35,7 @@ make compile    # validate and build
 
 ```
 content/
-├── curriculum.meta.yaml        version number
+├── curriculum.meta.yaml        version number, and the planned phases (order and name)
 ├── curriculum.json             BUILD OUTPUT — never edit by hand
 ├── schemas/
 │   ├── phase.schema.json       BUILD OUTPUT — generated from ../../content_model.py
@@ -121,7 +121,8 @@ Forgetting step 2 is an error, not a silent omission.
 1. Create `content/phases/phaseN/` with `_phase.yaml` and its topic files
 2. Set `order:` to its position in the curriculum
 3. Mark the final topic `is_capstone: true`
-4. `make content`
+4. Remove it from `planned_phases` in `curriculum.meta.yaml` (the compiler refuses a phase that's both written and planned)
+5. `make content`
 
 ### Add a third provider option
 

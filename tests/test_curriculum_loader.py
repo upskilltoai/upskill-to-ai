@@ -28,3 +28,19 @@ def test_malformed_content_raises_runtime_error(tmp_path: Path):
 
     with pytest.raises(RuntimeError, match="does not match the expected shape"):
         load_curriculum(path=broken)
+
+
+def test_the_artifact_refuses_a_phase_both_written_and_planned():
+    import json
+
+    import pytest
+    from pydantic import ValidationError
+
+    from app.curriculum.loader import CURRICULUM_JSON
+    from content_model import Curriculum
+
+    data = json.loads(CURRICULUM_JSON.read_text(encoding="utf-8"))
+    written = data["phases"][0]["order"]
+    data["planned_phases"] = [{"order": written, "name": "Already written"}]
+    with pytest.raises(ValidationError, match="both written and planned"):
+        Curriculum.model_validate(data)

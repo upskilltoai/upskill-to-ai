@@ -126,6 +126,7 @@ TEST_CURRICULUM = Curriculum.model_validate(
                 ],
             }
         ],
+        "planned_phases": [{"order": 2, "name": "Planned Test Phase"}],
     }
 )
 
@@ -151,6 +152,14 @@ def test_curriculum_index_lists_phases(test_curriculum):
     response = client.get("/curriculum")
     assert response.status_code == 200
     assert "Test Phase" in response.text
+
+
+def test_curriculum_index_lists_planned_phases_as_coming_soon(test_curriculum):
+    response = client.get("/curriculum")
+    assert "Planned Test Phase" in response.text
+    assert "Coming soon" in response.text
+    # Nothing is behind a planned phase yet, so it isn't a link.
+    assert 'href="/curriculum/phase2"' not in response.text
 
 
 def test_phase_page_lists_its_topics(test_curriculum):

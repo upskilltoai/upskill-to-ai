@@ -3,7 +3,14 @@
 import json
 from pathlib import Path
 
-from scripts.compile_curriculum import write_artifact
+import pytest
+
+from content_model import CurriculumMeta
+from scripts.compile_curriculum import (
+    ContentError,
+    planned_phases_in_order,
+    write_artifact,
+)
 
 PHASES = [{"slug": "phase1", "name": "Foundations"}]
 
@@ -14,6 +21,7 @@ def test_first_build_writes_the_file(tmp_path: Path):
     assert json.loads(output.read_text(encoding="utf-8")) == {
         "version": 1,
         "phases": PHASES,
+        "planned_phases": [],
     }
 
 
@@ -49,3 +57,49 @@ def test_an_unreadable_existing_file_is_simply_rewritten(tmp_path: Path):
 
     assert write_artifact(output, 1, PHASES) is True
     assert json.loads(output.read_text(encoding="utf-8"))["version"] == 1
+
+
+WRITTEN = [{"order": 1, "slug": "phase1"}]
+
+
+def test_planned_phases_come_out_in_order():
+    planned = [{"order": 3, "name": "Three"}, {"order": 2, "name": "Two"}]
+    result = planned_phases_in_order(WRITTEN, planned)
+    assert [p["order"] for p in result] == [2, 3]
+
+
+def test_a_phase_both_written_and_planned_is_refused():
+    with pytest.raises(ContentError, match=r"Phase\(s\) \[1\]"):
+        planned_phases_in_order(WRITTEN, [{"order": 1, "name": "Also one"}])
+
+
+def test_planned_phases_are_written_into_the_artifact(tmp_path: Path):
+    output = tmp_path / "curriculum.json"
+    write_artifact(output, 2, PHASES, [{"order": 2, "name": "Two"}])
+    assert json.loads(output.read_text(encoding="utf-8"))["planned_phases"] == [
+        {"order": 2, "name": "Two"}
+    ]
+
+
+def test_the_meta_file_refuses_a_repeated_order():
+    with pytest.raises(ValueError, match="same order twice"):
+        CurriculumMeta.model_validate(
+            {
+                "curriculum_version": 1,
+                "planned_phases": [
+                    {"order": 2, "name": "Two"},
+                    {"order": 2, "name": "Also two"},
+                ],
+            }
+        )
+
+
+def test_the_meta_file_refuses_unknown_fields():
+    # Only a place and a name: no descriptions or topics creep in here.
+    with pytest.raises(ValueError):
+        CurriculumMeta.model_validate(
+            {
+                "curriculum_version": 1,
+                "planned_phases": [{"order": 2, "name": "Two", "topics": []}],
+            }
+        )
