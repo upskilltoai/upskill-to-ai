@@ -1,4 +1,4 @@
-"""Settings refuse to start in production without an explicit DATABASE_URL."""
+"""Settings refuse to start in production without explicit DATABASE_URL and PUBLIC_BASE_URL."""
 
 import pytest
 from pydantic import ValidationError
@@ -13,7 +13,11 @@ def clean_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     # up in the current folder) isn't found either.
     monkeypatch.delenv("ENVIRONMENT", raising=False)
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("PUBLIC_BASE_URL", raising=False)
     monkeypatch.chdir(tmp_path)
+
+
+PRODUCTION_DB = "postgresql+psycopg://app:secret@db.example:5432/app"
 
 
 def test_development_uses_the_local_default(monkeypatch):
@@ -24,23 +28,49 @@ def test_development_uses_the_local_default(monkeypatch):
 
 def test_production_without_database_url_refuses_to_start(monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://upskilltoai.ca")
     with pytest.raises(ValidationError, match="DATABASE_URL must be set explicitly"):
         Settings()
 
 
-def test_production_with_database_url_starts(monkeypatch):
+def test_production_with_both_settings_starts(monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "production")
-    monkeypatch.setenv(
-        "DATABASE_URL", "postgresql+psycopg://app:secret@db.example:5432/app"
-    )
+    monkeypatch.setenv("DATABASE_URL", PRODUCTION_DB)
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://upskilltoai.ca")
     settings = Settings()
     assert settings.database_url.endswith("db.example:5432/app")
+    assert settings.public_base_url == "https://upskilltoai.ca"
 
 
 def test_explicitly_setting_the_local_default_also_counts(monkeypatch):
     # The check is "was it provided", not "is it different from the default".
     monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://upskilltoai.ca")
     monkeypatch.setenv(
         "DATABASE_URL", "postgresql+psycopg://upskill:upskill@localhost:5432/upskill"
     )
     assert Settings().database_url.startswith("postgresql+psycopg://")
+
+
+def test_development_defaults_to_localhost():
+    assert Settings().public_base_url == "http://localhost:8000"
+
+
+def test_production_without_public_base_url_refuses_to_start(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("DATABASE_URL", PRODUCTION_DB)
+    with pytest.raises(ValidationError, match="PUBLIC_BASE_URL must be set explicitly"):
+        Settings()
+
+
+def test_production_refuses_an_http_public_base_url(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("DATABASE_URL", PRODUCTION_DB)
+    monkeypatch.setenv("PUBLIC_BASE_URL", "http://upskilltoai.ca")
+    with pytest.raises(ValidationError, match="must start with https://"):
+        Settings()
+
+
+def test_a_trailing_slash_is_removed(monkeypatch):
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://upskilltoai.ca/")
+    assert Settings().public_base_url == "https://upskilltoai.ca"

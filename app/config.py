@@ -1,4 +1,4 @@
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,6 +20,22 @@ class Settings(BaseSettings):
     # psycopg2, which has no async support at all.
     database_url: str = "postgresql+psycopg://upskill:upskill@localhost:5432/upskill"
 
+    # The site's public address, the start of every absolute URL the app writes
+    # (link-preview tags, the canonical link, the sign-in callback). Not taken
+    # from the request: the app is always called at its Cloud Run address, and
+    # the X-Forwarded-Host the Cloudflare Worker adds is missing when that
+    # address is called directly, and can be set to anything by whoever calls
+    # it. A setting is the same on every request. Production sets it on the
+    # Cloud Run service (PUBLIC_BASE_URL), like ENVIRONMENT; it isn't a secret.
+    public_base_url: str = "http://localhost:8000"
+
+    @field_validator("public_base_url")
+    @classmethod
+    def _without_trailing_slash(cls, value: str) -> str:
+        # Paths are appended as "/curriculum", so "https://x.ca/" and
+        # "https://x.ca" must end up the same.
+        return value.rstrip("/")
+
     @model_validator(mode="after")
     def _database_url_is_explicit_outside_development(self) -> Settings:
         # The engine connects lazily, so a deployment that forgot DATABASE_URL
@@ -34,6 +50,24 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"DATABASE_URL must be set explicitly when ENVIRONMENT={self.environment!r}. "
                 "Refusing to start on the local development default."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _public_base_url_is_explicit_https_outside_development(self) -> Settings:
+        # Forgetting it would put localhost links in every shared preview, and
+        # an http:// address would make browsers drop to an insecure link.
+        if self.environment == "development":
+            return self
+        if "public_base_url" not in self.model_fields_set:
+            raise ValueError(
+                f"PUBLIC_BASE_URL must be set explicitly when ENVIRONMENT={self.environment!r} "
+                "(the site's public address, e.g. https://upskilltoai.ca)."
+            )
+        if not self.public_base_url.startswith("https://"):
+            raise ValueError(
+                f"PUBLIC_BASE_URL must start with https:// when ENVIRONMENT={self.environment!r}; "
+                f"got {self.public_base_url!r}."
             )
         return self
 
