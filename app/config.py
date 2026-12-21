@@ -12,10 +12,6 @@ class Settings(BaseSettings):
     # anyone can see exactly what's running — not secret, the repo is public.
     app_version: str = "dev"
 
-    # Optional override for which compiled curriculum file to load. Unset by
-    # default, meaning content/curriculum.json.
-    curriculum_json_path: str | None = None
-
     # Defaults to the Postgres that docker-compose.yml runs, with the same
     # deliberately-trivial local credentials, so a fresh clone works with no
     # setup. Nothing secret is embedded here that compose doesn't already

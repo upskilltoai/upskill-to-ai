@@ -37,8 +37,6 @@ from pydantic import BaseModel, ValidationError
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 OUTPUT = CONTENT / "curriculum.json"
-DEV_FIXTURES = CONTENT / "dev-fixtures" / "phases"
-DEV_OUTPUT = CONTENT / "curriculum.dev.json"
 
 # content_model.py lives at the repo root, not inside scripts/ — running this
 # file directly (`python scripts/compile_curriculum.py`) only puts scripts/
@@ -187,9 +185,6 @@ def write_artifact(output: Path, version: int, phases: list[dict]) -> bool:
 
 
 def main() -> int:
-    dev_fixtures = "--dev-fixtures" in sys.argv[1:]
-    output = DEV_OUTPUT if dev_fixtures else OUTPUT
-
     try:
         meta = load_yaml(CONTENT / "curriculum.meta.yaml")
         version = meta["curriculum_version"]
@@ -198,21 +193,6 @@ def main() -> int:
         if not phase_dirs:
             raise ContentError("No phases found under content/phases")
 
-        if dev_fixtures:
-            fixture_dirs = sorted(DEV_FIXTURES.glob("phase*"))
-            # A phase defined in both roots is very likely a mistake (e.g. a
-            # placeholder phase whose real content just landed in
-            # content/phases/ but wasn't removed from dev-fixtures/) —
-            # caught here rather than silently picking one.
-            collisions = {d.name for d in phase_dirs} & {d.name for d in fixture_dirs}
-            if collisions:
-                raise ContentError(
-                    f"Defined in both content/phases/ and content/dev-fixtures/phases/: "
-                    f"{', '.join(sorted(collisions))}. Remove the dev-fixtures copy — it's "
-                    "no longer a placeholder once real content exists."
-                )
-            phase_dirs += fixture_dirs
-
         phases = [build_phase(d) for d in phase_dirs]
         phases.sort(key=lambda p: p["order"])
 
@@ -220,7 +200,7 @@ def main() -> int:
         for phase in phases:
             collect_uuids(phase, seen, phase["slug"])
 
-        written = write_artifact(output, version, phases)
+        written = write_artifact(OUTPUT, version, phases)
 
     except ContentError as error:
         print(f"\n✗ {error}\n", file=sys.stderr)
@@ -232,7 +212,7 @@ def main() -> int:
     hours = sum(p["estimated_minutes"] for p in phases) / 60
 
     status = "" if written else " (unchanged)"
-    print(f"✓ {output.relative_to(ROOT)} v{version}{status}")
+    print(f"✓ {OUTPUT.relative_to(ROOT)} v{version}{status}")
     print(
         f"  {len(phases)} phase(s), {topics} topic(s), {objectives} objective(s), {steps} step(s)"
     )

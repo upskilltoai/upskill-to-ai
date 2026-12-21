@@ -9,7 +9,7 @@
 # it gives is unhelpful.
 
 .DEFAULT_GOAL := help
-.PHONY: help dev css css-watch content content-dev uuids compile schemas \
+.PHONY: help dev css css-watch content uuids compile schemas \
 	db db-shell migrate migration migrate-status \
 	check check-generated test lint format typecheck audit \
 	docker-build
@@ -49,9 +49,6 @@ css-watch:  ## Rebuild the CSS as templates change — run alongside `make dev`
 ##@ Content
 
 content: uuids compile  ## Build the curriculum artifact (uuids, then compile)
-
-content-dev: uuids  ## Build content/curriculum.dev.json with placeholder phases (local only, not shipped)
-	@uv run python scripts/compile_curriculum.py --dev-fixtures
 
 uuids:  ## Add uuids to any new phase, topic, objective, or step
 	@uv run python scripts/inject_uuids.py

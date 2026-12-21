@@ -64,8 +64,7 @@ COPY content_model.py ./content_model.py
 
 # Only the compiled artifact, never content/ as a whole. The app never reads
 # YAML (that's the whole point of compiling), so the sources would be dead
-# weight — and content/ also holds dev-fixtures/ and curriculum.dev.json,
-# placeholder content that must never reach a real deployment.
+# weight.
 COPY content/curriculum.json ./content/curriculum.json
 
 # Migrations ship with the image so a deployment can run
