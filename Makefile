@@ -104,7 +104,7 @@ audit:  ## Scan dependencies for known vulnerabilities
 CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 og-card:  ## Render the link-preview card (scripts/og-card/card.html) to app/static/img/og-card.png
 	@"$(CHROME)" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files \
-		--force-device-scale-factor=2 --window-size=1200,627 \
+		--force-device-scale-factor=1 --window-size=1200,627 \
 		--screenshot="$(CURDIR)/app/static/img/og-card.png" \
 		"file://$(CURDIR)/scripts/og-card/card.html" 2>/dev/null
 	@echo "✓ app/static/img/og-card.png"
