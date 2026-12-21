@@ -38,6 +38,20 @@ def static_url(path: str) -> str:
 templates.env.globals["static_url"] = static_url
 
 
+def public_url(path: str) -> str:
+    """The full public address of a page on this site, e.g. for og:url.
+
+    Built from the PUBLIC_BASE_URL setting, never from the request: the app
+    is always called at its Cloud Run address, and the Host or
+    X-Forwarded-Host headers can be set to anything by whoever calls it
+    (see app/config.py).
+    """
+    return settings.public_base_url + path
+
+
+templates.env.globals["public_url"] = public_url
+
+
 def duration(minutes: int) -> str:
     """A rough, readable length for a list row: "~25 h", or "~40 min" under an hour.
 

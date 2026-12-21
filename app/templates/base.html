@@ -4,6 +4,20 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}Upskill to AI{% endblock %}</title>
+  {# The summary search engines and link previews show. Pages with their own
+     summary (phases, topics) override it with curriculum data. #}
+  {% set description %}{% block description %}A free, step-by-step path from your first API call to production AI applications, built one project at a time.{% endblock %}{% endset %}
+  <meta name="description" content="{{ description | trim | truncate(200) }}" />
+  {# Open Graph: what LinkedIn and other sites read to build a link's
+     preview card. Addresses come from PUBLIC_BASE_URL, never the request. #}
+  <meta property="og:site_name" content="Upskill to AI" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{ self.title() | trim }}" />
+  <meta property="og:description" content="{{ description | trim | truncate(200) }}" />
+  {% block page_address %}
+  <meta property="og:url" content="{{ public_url(request.url.path) }}" />
+  <link rel="canonical" href="{{ public_url(request.url.path) }}" />
+  {% endblock %}
   <link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="{{ static_url('css/site.css') }}" />
 </head>
