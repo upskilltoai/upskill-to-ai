@@ -12,7 +12,7 @@
 .PHONY: help dev content uuids compile schemas \
 	db db-shell migrate migration migrate-status \
 	check check-generated styles test lint format typecheck audit \
-	docker-build
+	docker-build og-card
 
 IMAGE := upskill-to-ai
 
@@ -95,6 +95,19 @@ typecheck:  ## Check types
 
 audit:  ## Scan dependencies for known vulnerabilities
 	@uv run pip-audit
+
+##@ Assets
+
+# The link-preview picture (og:image). Rendered from its HTML source by
+# headless Chrome, so it uses the site's own fonts and tokens. Only needed
+# when the card's design changes; commit the PNG it writes.
+CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+og-card:  ## Render the link-preview card (scripts/og-card/card.html) to app/static/img/og-card.png
+	@"$(CHROME)" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files \
+		--force-device-scale-factor=2 --window-size=1200,627 \
+		--screenshot="$(CURDIR)/app/static/img/og-card.png" \
+		"file://$(CURDIR)/scripts/og-card/card.html" 2>/dev/null
+	@echo "✓ app/static/img/og-card.png"
 
 ##@ Docker
 

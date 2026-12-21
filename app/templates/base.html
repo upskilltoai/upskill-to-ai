@@ -14,6 +14,13 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="{{ self.title() | trim }}" />
   <meta property="og:description" content="{{ description | trim | truncate(200) }}" />
+  {# One site-wide card (scripts/og-card/, `make og-card`). Its address is
+     absolute and versioned, so LinkedIn fetches a changed card fresh. #}
+  <meta property="og:image" content="{{ public_url(static_url('img/og-card.png')) }}" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="2400" />
+  <meta property="og:image:height" content="1254" />
+  <meta property="og:image:alt" content="Upskill to AI: From Software Engineer to AI Engineer." />
   {% block page_address %}
   <meta property="og:url" content="{{ public_url(request.url.path) }}" />
   <link rel="canonical" href="{{ public_url(request.url.path) }}" />

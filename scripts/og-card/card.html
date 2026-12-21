@@ -1,0 +1,77 @@
+<!doctype html>
+<!--
+  The link-preview card (og:image): what LinkedIn and other sites show as a
+  shared link's picture. Rendered to app/static/img/og-card.png by
+  `make og-card` (headless Chrome, 1200×627 at 2× density). Edit this file,
+  re-run it, and commit the new PNG.
+
+  It uses the site's own tokens (site.css) so it stays on-brand. The fonts are
+  declared again here under their own names, because site.css loads them from
+  /static/…, which doesn't exist when this file is opened from disk.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../../app/static/css/site.css" />
+  <style>
+    @font-face {
+      font-family: "Card Inter";
+      src: url("../../app/static/fonts/InterVariable.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 1200px;
+      height: 627px;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 56px;
+      min-height: 0;
+      padding: 0 88px 16px;
+      font-family: "Card Inter", var(--font-sans);
+      background: var(--canvas);
+      border-bottom: 16px solid var(--accent);
+    }
+
+    .card-logo {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: var(--tracking-tight);
+      color: var(--ink);
+    }
+
+    .card-logo__mark {
+      display: grid;
+      place-items: center;
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 32px;
+    }
+
+    h1 {
+      max-width: 980px;
+      font-size: 88px;
+      line-height: 1.04;
+      letter-spacing: var(--tracking-tighter);
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="card-logo"><span class="card-logo__mark">U</span>Upskill to AI</div>
+  <h1>From Software Engineer to AI Engineer.</h1>
+</body>
+</html>
