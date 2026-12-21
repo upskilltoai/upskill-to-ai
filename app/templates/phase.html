@@ -3,20 +3,37 @@
 {% block title %}{{ phase.name }} - Upskill to AI{% endblock %}
 
 {% block content %}
-<h2 class="text-3xl font-bold mb-2">{{ phase.name }}</h2>
-<p class="text-gray-600 mb-6">{{ phase.description }}</p>
+<div class="read">
+  <header class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol><li><a href="/curriculum">Curriculum</a></li></ol>
+    </nav>
+    <h1>{{ phase.name }}</h1>
+    <p>{{ phase.description }}</p>
+  </header>
 
-<div class="grid gap-4">
-  {% for topic in phase.topics %}
-  <a href="/curriculum/{{ phase.slug }}/{{ topic.slug }}" class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-md">
-    <div class="card-body">
-      <h3 class="card-title">
-        {{ topic.name }}
-        {% if topic.is_capstone %}<span class="badge badge-primary">Capstone</span>{% endif %}
-      </h3>
-      <p>{{ topic.description }}</p>
+  <section aria-labelledby="topics-heading">
+    <div class="section__head">
+      <h2 id="topics-heading">Topics</h2>
+      <span class="section__count">{{ phase.topics | length }} topics · {{ phase.estimated_minutes | duration }}</span>
     </div>
-  </a>
-  {% endfor %}
+    <ol class="item-list">
+      {% for topic in phase.topics %}
+      <li>
+        <a class="item" href="/curriculum/{{ phase.slug }}/{{ topic.slug }}">
+          <span class="item__num">{{ "%02d" | format(loop.index) }}</span>
+          <span>
+            <span class="item__title">
+              {{ topic.name }}
+              {% if topic.is_capstone %}<span class="chip chip--accent">Capstone</span>{% endif %}
+            </span>
+            <span class="item__desc">{{ topic.description }}</span>
+          </span>
+          <span class="item__meta">{{ topic.steps | length }} steps · {{ topic.estimated_minutes | duration }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
 </div>
 {% endblock %}

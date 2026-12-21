@@ -1,63 +1,74 @@
 {% extends "base.html" %}
+{% from "components/resource.html" import resource_link, resource_list %}
 
 {% block title %}{{ topic.name }} - Upskill to AI{% endblock %}
 
 {% block content %}
-<h2 class="text-3xl font-bold mb-2">{{ topic.name }}</h2>
-<p class="text-gray-600 mb-6">{{ topic.description }}</p>
+<div class="read">
+  <header class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/curriculum">Curriculum</a></li>
+        <li><a href="/curriculum/{{ phase.slug }}">{{ phase.name }}</a></li>
+      </ol>
+    </nav>
+    <h1>{{ topic.name }}</h1>
+    <p>{{ topic.description }}</p>
+  </header>
 
-<h3 class="text-xl font-semibold mb-2">Objectives</h3>
-<ul class="list-disc list-inside mb-6 space-y-1">
-  {% for objective in topic.objectives %}
-  <li>{{ objective.text }}</li>
-  {% endfor %}
-</ul>
-
-<h3 class="text-xl font-semibold mb-2">Steps</h3>
-<div class="grid gap-4">
-  {% for step in topic.steps %}
-  <details class="card bg-base-100 shadow-sm border border-base-300">
-    <summary class="card-body cursor-pointer">
-      <div class="flex gap-2">
-        <span class="badge badge-outline">{{ step.action | capitalize }}</span>
-        {% if step.optional %}<span class="badge badge-outline">Optional</span>{% endif %}
-      </div>
-      {% if step.resources and step.resources | length == 1 %}
-      <a href="{{ step.resources[0].url }}" class="link link-hover font-semibold" target="_blank" rel="noopener noreferrer">{{ step.title }}</a>
-      {% else %}
-      <strong>{{ step.title }}</strong>
-      {% endif %}
-    </summary>
-    <div class="px-6 pb-6">
-      <p class="text-gray-600 mb-2">{{ step.description }}</p>
-
-      {% if step.resources and step.resources | length > 1 %}
-      <ul class="list-disc list-inside">
-        {% for resource in step.resources %}
-        <li><a href="{{ resource.url }}" class="link link-primary" target="_blank" rel="noopener noreferrer">{{ resource.label or resource.url }}</a></li>
-        {% endfor %}
-      </ul>
-      {% elif step.variants %}
-      <div class="tabs tabs-box">
-        {% for variant in step.variants %}
-        <input
-          type="radio"
-          name="variant-{{ step.uuid }}"
-          class="tab"
-          aria-label="{{ variant.label }}"
-          {% if loop.first %}checked="checked"{% endif %}
-        />
-        <div class="tab-content bg-base-100 border-base-300 p-4">
-          <p class="text-gray-600 mb-2">{{ variant.description }}</p>
-          {% for resource in variant.resources %}
-          <p><a href="{{ resource.url }}" class="link link-primary" target="_blank" rel="noopener noreferrer">{{ resource.label or resource.url }}</a></p>
-          {% endfor %}
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
+  <section aria-labelledby="objectives-heading">
+    <div class="section__head">
+      <h2 id="objectives-heading">What you'll be able to do</h2>
     </div>
-  </details>
-  {% endfor %}
+    <ul class="objectives">
+      {% for objective in topic.objectives %}
+      <li>{{ objective.text }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="steps-heading">
+    <div class="section__head">
+      <h2 id="steps-heading">Steps</h2>
+      <span class="section__count">{{ topic.steps | length }} steps · {{ topic.estimated_minutes | duration }}</span>
+    </div>
+    <ol class="item-list">
+      {% for step in topic.steps %}
+      <li class="step">
+        <span class="item__num">{{ "%02d" | format(loop.index) }}</span>
+        <div>
+          <div class="step__tags">
+            <span class="chip">{{ step.action | capitalize }}</span>
+            {% if step.optional %}<span class="chip chip--outline">Optional</span>{% endif %}
+          </div>
+          {# One resource: the title is the link. Otherwise it's plain, and the
+             resources (or the variants) are listed under the description. #}
+          {% if step.resources and step.resources | length == 1 %}
+          <h3 class="step__title">{{ resource_link(step.resources[0], step.title) }}</h3>
+          {% else %}
+          <h3 class="step__title">{{ step.title }}</h3>
+          {% endif %}
+          <p class="step__desc">{{ step.description }}</p>
+
+          {% if step.resources and step.resources | length > 1 %}
+          {{ resource_list(step.resources) }}
+          {% elif step.variants %}
+          <div class="tabs">
+            {% for variant in step.variants %}
+            {% set tab_id = "tab-" ~ step.uuid ~ "-" ~ loop.index %}
+            <input class="tabs__input" type="radio" name="variants-{{ step.uuid }}" id="{{ tab_id }}"{% if loop.first %} checked{% endif %} />
+            <label class="tabs__tab" for="{{ tab_id }}">{{ variant.label }}</label>
+            <div class="tabs__panel">
+              <p class="step__desc">{{ variant.description }}</p>
+              {{ resource_list(variant.resources) }}
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
 </div>
 {% endblock %}

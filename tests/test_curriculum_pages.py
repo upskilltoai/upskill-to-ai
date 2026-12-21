@@ -7,6 +7,7 @@ and contributors shouldn't have to touch Python. One smoke test still walks
 the *real* curriculum, checking only that every page renders, never wording.
 """
 
+import re
 import uuid
 from collections.abc import Iterator
 
@@ -168,18 +169,21 @@ def test_topic_page_lists_objectives_and_steps(test_curriculum):
 
 def test_single_resource_step_title_is_the_link(test_curriculum):
     response = client.get("/curriculum/phase1/test-topic")
-    assert "Watch" in response.text  # the action badge
-    assert (
-        '<a href="https://example.com/video" class="link link-hover font-semibold"'
-        in response.text
+    assert "Watch" in response.text  # the action chip
+    # The link goes to the step's resource, and its text is the step's title.
+    opening = (
+        '<a class="resource" href="https://example.com/video" target="_blank" '
+        'rel="noopener noreferrer">'
     )
-    assert "Watch the test video</a>" in response.text
+    assert opening in response.text
+    link = response.text.split(opening, 1)[1].split("</a>", 1)[0]
+    assert re.sub(r"<[^>]+>", "", link).startswith("Watch the test video")
 
 
 def test_multi_resource_step_title_is_plain_text(test_curriculum):
     response = client.get("/curriculum/phase1/test-topic")
     # More than one resource: the title can't point at a single URL...
-    assert "<strong>Read the test pages</strong>" in response.text
+    assert '<h3 class="step__title">Read the test pages</h3>' in response.text
     # ...so each resource is listed separately instead.
     assert 'href="https://example.com/one"' in response.text
     assert 'href="https://example.com/two"' in response.text
@@ -193,8 +197,22 @@ def test_variant_tabs_show_their_own_description_and_phrased_link(test_curriculu
     assert "Alpha&#39;s own explanation of this step" in response.text
     assert "Beta&#39;s own explanation of this step" in response.text
     # ...and the link text is a full phrase, not a bare page title.
-    assert "Open the Alpha guide" in response.text
+    assert "Open the Alpha guide" in re.sub(r"<[^>]+>", "", response.text)
     assert 'href="https://example.com/beta"' in response.text
+
+
+def test_outside_links_open_in_a_new_tab_and_say_so(test_curriculum):
+    response = client.get("/curriculum/phase1/test-topic")
+    new_tab_links = response.text.count('target="_blank"')
+    # Five outside links in the test topic: the video, two pages, two guides.
+    assert new_tab_links == 5
+    # Every one of them tells screen-reader users it opens a new tab.
+    assert response.text.count("(opens in a new tab)") == new_tab_links
+
+
+def test_topic_page_breadcrumb_leads_back_to_its_phase(test_curriculum):
+    response = client.get("/curriculum/phase1/test-topic")
+    assert '<a href="/curriculum/phase1">Test Phase</a>' in response.text
 
 
 def test_optional_steps_are_tagged_and_others_are_not(test_curriculum):

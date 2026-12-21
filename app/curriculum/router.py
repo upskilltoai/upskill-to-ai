@@ -39,4 +39,9 @@ def topic_page(request: Request, phase_slug: str, topic_slug: str):
         raise HTTPException(
             status_code=404, detail=f"No topic '{topic_slug}' in phase '{phase_slug}'"
         )
-    return templates.TemplateResponse(request, "topic.html", {"topic": topic})
+    # The phase too, for the breadcrumb back to it. It exists: get_topic just
+    # found a topic inside it.
+    phase = get_phase(curriculum, phase_slug)
+    return templates.TemplateResponse(
+        request, "topic.html", {"phase": phase, "topic": topic}
+    )

@@ -3,10 +3,11 @@
 {% block title %}Not found - Upskill to AI{% endblock %}
 
 {% block content %}
-<h2 class="text-3xl font-bold mb-2">Not found</h2>
-<p class="text-gray-600 mb-6">
-  This page has left the context window. We'd rather point you somewhere real
-  than hallucinate one.
-</p>
-<a href="/curriculum" class="link link-primary">Browse the curriculum</a>
+<div class="read">
+  <header class="page-header">
+    <h1>Not found</h1>
+    <p>This page has left the context window. We'd rather point you somewhere real than hallucinate one.</p>
+  </header>
+  <a href="/curriculum" class="link-more">Browse the curriculum ›</a>
+</div>
 {% endblock %}

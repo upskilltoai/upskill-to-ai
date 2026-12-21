@@ -1,23 +1,27 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}Upskill to AI{% endblock %}</title>
-  <link rel="stylesheet" href="/static/css/output.css" />
+  <link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/css/site.css" />
 </head>
-<body class="min-h-screen flex flex-col">
-  <nav class="border-b p-4 flex gap-4">
-    <a href="/" class="text-blue-600 hover:underline">Upskill to AI</a>
-    <a href="/curriculum" class="text-blue-600 hover:underline">Curriculum</a>
-  </nav>
+<body>
+  {% set in_curriculum = request.url.path.startswith("/curriculum") %}
+  <header class="site-header">
+    <a href="/" class="logo"><span class="logo__mark" aria-hidden="true">U</span>Upskill to AI</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/curriculum"{% if in_curriculum %} class="is-current"{% endif %}{% if request.url.path == "/curriculum" %} aria-current="page"{% endif %}>Curriculum</a>
+    </nav>
+  </header>
 
-  <main class="flex-1 p-4">
+  <main>
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="border-t p-4 text-sm text-gray-500">
-    &copy; Upskill to AI
+  <footer class="site-footer">
+    <p>Upskill to AI · Free for everyone · <a href="https://github.com/upskilltoai/upskill-to-ai">Built in the open</a></p>
   </footer>
 </body>
 </html>

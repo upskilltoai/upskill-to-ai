@@ -3,24 +3,24 @@
 {% block title %}Curriculum - Upskill to AI{% endblock %}
 
 {% block content %}
-<h2 class="text-3xl font-bold mb-6">Curriculum</h2>
+<div class="read">
+  <header class="page-header">
+    <h1>Curriculum</h1>
+  </header>
 
-<div class="grid gap-4">
-  {% for phase in phases %}
-  <details class="card bg-base-100 shadow-sm border border-base-300">
-    <summary class="card-body cursor-pointer">
-      <h3 class="card-title">{{ phase.name }}</h3>
-      <p>{{ phase.short_description }}</p>
-    </summary>
-    <div class="px-6 pb-6">
-      <ul class="list-disc list-inside space-y-1 mb-4">
-        {% for topic in phase.topics %}
-        <li><a href="/curriculum/{{ phase.slug }}/{{ topic.slug }}" class="link link-hover">{{ topic.name }}</a></li>
-        {% endfor %}
-      </ul>
-      <a href="/curriculum/{{ phase.slug }}" class="link link-primary">Open phase</a>
-    </div>
-  </details>
-  {% endfor %}
+  <ol class="item-list">
+    {% for phase in phases %}
+    <li>
+      <a class="item" href="/curriculum/{{ phase.slug }}">
+        <span class="item__num">{{ "%02d" | format(phase.order) }}</span>
+        <span>
+          <span class="item__title">{{ phase.name }}</span>
+          <span class="item__desc">{{ phase.short_description }}</span>
+        </span>
+        <span class="item__meta">{{ phase.topics | length }} topics · {{ phase.estimated_minutes | duration }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
 </div>
 {% endblock %}
