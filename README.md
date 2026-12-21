@@ -55,13 +55,8 @@ make dev
 ```
 
 Runs the app at `http://localhost:8000`, reloading automatically as you edit
-code. In a separate terminal, keep the CSS rebuilding as you edit templates:
-
-```bash
-make css-watch
-```
-
-`make css` builds it once without watching — useful for a one-off check.
+code. Styles live in one hand-written stylesheet, `app/static/css/site.css`,
+served as it is: edit it and refresh the page, there's nothing to build.
 `make test` runs the test suite; `make check` runs everything together (the
 content build, lint and formatting, type checks, and the tests), the command
 to run before a commit or push.

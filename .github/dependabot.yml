@@ -17,8 +17,6 @@
 # - docker-compose: it would propose new *major* Postgres versions for the
 #   local database, but the Postgres major is a decision that must match
 #   production and CI's `postgres:16` service (which Dependabot can't update).
-# - The Tailwind version and the vendored daisyUI files: outside every
-#   ecosystem Dependabot understands; bumped by hand (see docs/tech-stack.md).
 
 version: 2
 

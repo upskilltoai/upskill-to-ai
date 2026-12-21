@@ -9,26 +9,17 @@
 # it gives is unhelpful.
 
 .DEFAULT_GOAL := help
-.PHONY: help dev css css-watch content uuids compile schemas \
+.PHONY: help dev content uuids compile schemas \
 	db db-shell migrate migration migrate-status \
-	check check-generated test lint format typecheck audit \
+	check check-generated styles test lint format typecheck audit \
 	docker-build
 
-CSS_IN  := assets/css/input.css
-CSS_OUT := app/static/css/output.css
-IMAGE   := upskill-to-ai
+IMAGE := upskill-to-ai
 
 # Files written by `make content` / `make schemas` (the uuids land inside the
 # phase YAML). `check-generated` compares exactly these, so an uncommitted edit
 # to anything else under content/ (its README, say) can't trip it.
 GENERATED := content/curriculum.json content/schemas/ content/phases/
-
-# Which Tailwind release `pytailwindcss` downloads and runs. Unset, it fetches
-# whatever is "latest" — once per machine, then reuses it forever — so a laptop
-# and a fresh Docker build could quietly compile the CSS with different
-# versions. `export` hands it to every command below. Keep in step with the
-# same pin in the Dockerfile; bump both together, deliberately.
-export TAILWINDCSS_VERSION := v4.3.3
 
 help:  ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} \
@@ -39,12 +30,6 @@ help:  ## Show available commands
 
 dev:  ## Run the app locally, reloading on code changes — visit http://localhost:8000
 	@uv run uvicorn app.main:app --reload --port 8000
-
-css:  ## Build the Tailwind CSS once
-	@uv run tailwindcss -i $(CSS_IN) -o $(CSS_OUT)
-
-css-watch:  ## Rebuild the CSS as templates change — run alongside `make dev`
-	@uv run tailwindcss -i $(CSS_IN) -o $(CSS_OUT) --watch
 
 ##@ Content
 
@@ -79,7 +64,7 @@ migrate-status:  ## Show which migration the database is currently on
 
 ##@ Quality
 
-check: content lint typecheck test  ## Run everything before committing — content build, lint, format check, types, tests
+check: content lint styles typecheck test  ## Run everything before committing — content build, lint, format check, styles, types, tests
 
 # Not part of `check`: on your machine there are usually uncommitted changes,
 # which would make this fail for the wrong reason. CI runs it on a clean clone,
@@ -90,6 +75,9 @@ check-generated: content schemas  ## Fail if generated files don't match their s
 		git diff --stat -- $(GENERATED); \
 		echo "Run \`make content schemas\` and commit the result."; \
 		exit 1; }
+
+styles:  ## Fail if a colour, font size or radius is written outside the stylesheet's tokens (docs/design.md §2)
+	@uv run python scripts/check_styles.py
 
 test:  ## Run the test suite (database tests are skipped unless `make db` is running)
 	@uv run pytest
