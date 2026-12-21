@@ -9,7 +9,16 @@ from __future__ import annotations
 
 from fastapi.templating import Jinja2Templates
 
+from app.config import settings
+
 templates = Jinja2Templates(directory="app/templates")
+
+# Added to the stylesheet's address as `?v=…` (see base.html). Cloudflare and
+# browsers cache static files for hours and know a file only by its address,
+# so a new address on every deploy (the commit, set by the deploy pipeline)
+# makes them fetch a changed stylesheet at once. "dev" locally, where nothing
+# caches for long anyway.
+templates.env.globals["asset_version"] = settings.app_version
 
 
 def duration(minutes: int) -> str:
