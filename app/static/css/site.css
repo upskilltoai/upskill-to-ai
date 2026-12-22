@@ -5,53 +5,55 @@
      3. Base        element defaults
      4. Components  one section each (design.md §3)
      5. Pages       layout per page (design.md §4)
-   Rule: no colour, font size or radius is written outside section 1.
-   Add a token there (and to design.md §2) instead. */
+   Rule: no colour, font size or radius is written outside section 1,
+   which ends at the "End of tokens" line. Add a token there (and to
+   design.md §2) instead. */
 
 /* ========================================================================
-   1. Tokens
+   1. Tokens  (docs/design.md §2)
    ======================================================================== */
 :root {
-  /* Colour */
-  --ink: #0f172a;
-  --ink-soft: #1e293b;
-  --muted: #475569;
-  --faint: #64748b;
-  --line: #e2e8f0;
-  --line-soft: #f1f5f9;
-  --canvas: #ffffff;
-  --canvas-alt: #f8fafc;
-  --accent: #4f46e5;
-  --accent-strong: #4338ca;
-  --accent-soft: #eef2ff;
-  --success: #15803d;
-  --success-soft: #dcfce7;
-  --code-bg: #0f172a;
-  --code-text: #e2e8f0;
+  /* Follow the system's light or dark setting; form controls and scrollbars too. */
+  color-scheme: light dark;
+
+  /* Colour: light. Every text colour meets 4.5:1 on its backgrounds.
+     --faint doesn't (3.1:1): borders and separators only, never text. */
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f3f1ec;
+  --text: #17181a;
+  --muted: #5d6168;
+  --faint: #8a8f96;
+  --line: #e5e2db;
+  --accent: #3451d1;      /* action and progress only */
+  --accent-soft: #e9edff;
   --on-accent: #ffffff;
+  --pass: #1f7a3d;        /* done, passed */
+  --pass-soft: #e3f3e8;
+  --wait: #9a5b00;        /* checking */
+  --wait-soft: #fbefd9;
+  --fail: #b42318;        /* needs changes */
+  --fail-soft: #fde8e6;
+  --shadow: 0 1px 2px rgb(20 20 20 / 0.04), 0 4px 16px rgb(20 20 20 / 0.05);
 
   /* Type */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --tracking-tight: -0.02em;
-  --tracking-tighter: -0.03em;
-  --text-hero: 3.75rem;    /* 60px */
-  --text-hero-phone: 2.5rem; /* 40px */
-  --text-h1: 2.5rem;       /* 40px */
-  --text-h1-phone: 2rem;   /* 32px */
-  --text-h2: 1.5rem;       /* 24px */
-  --text-h3: 1.125rem;     /* 18px */
-  --text-lead: 1.25rem;    /* 20px */
-  --text-intro: 1.125rem;  /* 18px */
-  --text-body: 1rem;       /* 16px */
-  --text-small: 0.875rem;  /* 14px */
-  --text-tiny: 0.75rem;    /* 12px */
+  --tracking-tighter: -0.035em;
+  --text-hero: clamp(2.25rem, 5vw, 3.5rem);
+  --text-2xl: 1.875rem;   /* 30px: page titles, section headings */
+  --text-xl: 1.375rem;    /* 22px: hero promise, card headings */
+  --text-lg: 1.125rem;    /* 18px: leads, stop titles */
+  --text-base: 1rem;      /* 16px: body */
+  --text-sm: 0.875rem;    /* 14px: buttons, nav, breadcrumb */
+  --text-xs: 0.75rem;     /* 12px: mono metadata, eyebrows, chips */
   --text-code-inline: 0.9em; /* inline code, relative to its text */
 
   /* Shape */
-  --radius-sm: 8px;
+  --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
   --border: 1px;
   --underline: 2px;
@@ -66,18 +68,71 @@
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
-  --space-16: 64px;
-  --space-24: 96px;
+  --space-18: 72px;
+  --space-22: 88px;
 
   /* Size */
-  --width-site: 1040px;
-  --width-read: 720px;
+  --width-site: 1080px;
+  --width-read: 68ch;
+  --width-aside: 300px;
+  --logo-size: 26px;
+  --dot-size: 32px;
+  --check-size: 24px;
+  --progress-height: 6px;
+  --header-height: 60px;
+
+  /* Transitional aliases: old names still used by components not yet
+     rebuilt in the redesign. Each rebuilt component moves to the new names
+     and its aliases are deleted; when this block is empty, it goes. */
+  --ink: var(--text);
+  --ink-soft: var(--text);
+  --line-soft: var(--surface-2);
+  --canvas: var(--surface);
+  --canvas-alt: var(--surface-2);
+  --accent-strong: var(--accent);
+  --text-h1: var(--text-2xl);
+  --text-h1-phone: var(--text-2xl);
+  --text-h2: var(--text-xl);
+  --text-h3: var(--text-lg);
+  --text-intro: var(--text-lg);
+  --text-lead: var(--text-xl);
+  --text-hero-phone: var(--text-hero);
+  --text-body: var(--text-base);
+  --text-small: var(--text-sm);
+  --text-tiny: var(--text-xs);
+  --space-16: 64px;
+  --space-24: 96px;
   --control-lg: 48px;
   --control-md: 40px;
   --control-sm: 32px;
-  --logo-size: 28px;
   --icon-size: 14px;
 }
+
+/* Colour: dark. Same names, so nothing below changes between themes. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111215;
+    --surface: #181a1e;
+    --surface-2: #1f2227;
+    --text: #ecebe7;
+    --muted: #a2a7ae;
+    --faint: #757b84;
+    --line: #2b2f36;
+    --accent: #8aa2ff;
+    --accent-soft: #1f2747;
+    --on-accent: #0d1020;
+    --pass: #5cc883;
+    --pass-soft: #16301f;
+    --wait: #e7b04f;
+    --wait-soft: #33270f;
+    --fail: #ff8a80;
+    --fail-soft: #3a1a18;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  }
+}
+
+/* ---- End of tokens: nothing below writes a colour, font size or radius.
+        scripts/check_styles.py (make check) enforces it. ---- */
 
 /* ========================================================================
    2. Fonts
@@ -117,10 +172,10 @@ body {
   display: flex;
   flex-direction: column;
   font-family: var(--font-sans);
-  font-size: var(--text-body);
+  font-size: var(--text-base);
   line-height: 1.6;
-  color: var(--ink);
-  background: var(--canvas);
+  color: var(--text);
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -129,28 +184,28 @@ main {
   flex: 1;
 }
 
+/* Headings: tight, and balanced so one word is never left alone on a line. */
 h1,
 h2,
 h3 {
   margin: 0;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: var(--tracking-tight);
-  color: var(--ink);
+  text-wrap: balance;
+  color: var(--text);
 }
 
 h1 {
-  font-size: var(--text-h1);
-  line-height: 1.15;
+  font-size: var(--text-2xl);
 }
 
 h2 {
-  font-size: var(--text-h2);
-  line-height: 1.3;
+  font-size: var(--text-xl);
 }
 
 h3 {
-  font-size: var(--text-h3);
-  line-height: 1.4;
+  font-size: var(--text-lg);
 }
 
 p,
@@ -159,27 +214,30 @@ ol {
   margin: 0;
 }
 
+/* Links in running text take the text's colour and stay underlined, so they
+   never depend on colour alone. Components that are whole-block links (a
+   stop, a resource button, the pager) remove the underline themselves. */
 a {
-  color: var(--accent-strong);
-  text-decoration: none;
+  color: inherit;
+  text-decoration-thickness: var(--border);
+  text-underline-offset: 3px;
 }
 
 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: var(--accent);
 }
 
 code {
   font-family: var(--font-mono);
   font-size: var(--text-code-inline);
-  background: var(--line-soft);
+  background: var(--surface-2);
   padding: 1px var(--space-1);
   border-radius: var(--radius-sm);
 }
 
 :focus-visible {
   outline: var(--underline) solid var(--accent);
-  outline-offset: var(--underline);
+  outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
 
@@ -191,14 +249,35 @@ code {
   margin: -1px;
   padding: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
 
-@media (max-width: 639px) {
-  h1 {
-    font-size: var(--text-h1-phone);
+/* Page to page: a short cross-fade, CSS only (cross-document view
+   transitions). Browsers without support simply load the next page. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+/* Reduced motion: no page transitions and no animations, anywhere. */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

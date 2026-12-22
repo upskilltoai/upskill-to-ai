@@ -1,8 +1,11 @@
 """Fail if a design value is written outside the stylesheet's tokens section.
 
 The rule (docs/design.md §2): every colour, font size and radius lives once,
-as a named token in `:root` at the top of app/static/css/site.css, and the
-rest of the stylesheet uses the names. Templates carry no inline styles.
+as a named token in the tokens section at the top of app/static/css/site.css
+(the light palette in `:root`, the dark one under `prefers-color-scheme`),
+and the rest of the stylesheet uses the names. Templates carry no inline
+styles. The tokens section ends at a comment starting "---- End of tokens":
+an explicit line, because it now spans more than one `:root` block.
 Words in CLAUDE.md don't stop a slip; this does. `make check` (and so CI)
 runs it.
 
@@ -48,6 +51,9 @@ ALLOWED_REST = re.compile(
     re.IGNORECASE,
 )
 INLINE_STYLE = re.compile(r"\sstyle\s*=|<style\b", re.IGNORECASE)
+# The marker comment must *start* with "---- End of tokens", so a comment
+# that merely mentions it (the stylesheet's own header does) doesn't count.
+END_OF_TOKENS = re.compile(r"/\*\s*-+\s*End of tokens\b.*?\*/", re.DOTALL)
 
 
 def _blank_comments(css: str) -> str:
@@ -56,19 +62,21 @@ def _blank_comments(css: str) -> str:
 
 
 def tokens_end(css: str) -> int:
-    """Index just past the closing brace of the first `:root { … }` block."""
-    start = css.find(":root")
-    if start == -1:
-        raise ValueError("no :root tokens section found")
-    close = css.find("}", start)
-    if close == -1:
-        raise ValueError(":root tokens section is never closed")
-    return close + 1
+    """Index just past the "End of tokens" comment that closes the tokens section.
+
+    Found in the raw text: it's a comment, and comments are blanked before
+    the rules are checked. Blanking keeps every character's position, so the
+    index is valid in the blanked text too.
+    """
+    marker = END_OF_TOKENS.search(css)
+    if marker is None:
+        raise ValueError('no "End of tokens" comment closing the tokens section')
+    return marker.end()
 
 
 def check_stylesheet(css: str, name: str) -> list[str]:
-    css = _blank_comments(css)
     end = tokens_end(css)
+    css = _blank_comments(css)
     errors: list[str] = []
     for number, line in enumerate(css[end:].splitlines(), css[:end].count("\n") + 1):
         for match in COLOUR.finditer(line):
