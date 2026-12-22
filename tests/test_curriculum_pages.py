@@ -38,6 +38,7 @@ TEST_CURRICULUM = Curriculum.model_validate(
                 "name": "Test Phase",
                 "short_description": "A phase that exists only in the tests.",
                 "description": "A phase that exists only in the tests.",
+                "outcomes": ["Use the first test outcome", "Use the second"],
                 "order": 1,
                 "estimated_minutes": 30,
                 "topics": [
@@ -171,9 +172,21 @@ def test_phase_page_lists_its_topics(test_curriculum):
 
 def test_phase_page_starts_at_its_first_topic(test_curriculum):
     response = client.get("/curriculum/phase1")
-    aside = response.text.split('aria-label="Start here"', 1)[1].split("</aside>", 1)[0]
+    aside = response.text.split('aria-label="About this phase"', 1)[1].split(
+        "</aside>", 1
+    )[0]
     assert "Test Topic" in aside
     assert 'href="/curriculum/phase1/test-topic"' in aside
+
+
+def test_phase_page_lists_its_outcomes_in_the_side_column(test_curriculum):
+    response = client.get("/curriculum/phase1")
+    aside = response.text.split('aria-label="About this phase"', 1)[1].split(
+        "</aside>", 1
+    )[0]
+    assert "By the end you can" in aside
+    assert "Use the first test outcome" in aside
+    assert "Use the second" in aside
 
 
 def test_the_capstone_is_marked_as_the_phase_milestone(test_curriculum):

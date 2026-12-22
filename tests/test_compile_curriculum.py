@@ -103,3 +103,43 @@ def test_the_meta_file_refuses_unknown_fields():
                 "planned_phases": [{"order": 2, "name": "Two", "topics": []}],
             }
         )
+
+
+def _phase_fields(**overrides) -> dict:
+    fields = {
+        "uuid": "605911ce-e296-43a3-ae04-0e97a75dbd19",
+        "slug": "phase1",
+        "name": "A Phase",
+        "short_description": "One line.",
+        "description": "A paragraph.",
+        "outcomes": ["Do one thing"],
+        "order": 1,
+        "topics": ["a-topic"],
+    }
+    fields.update(overrides)
+    return fields
+
+
+def test_a_phase_with_outcomes_is_accepted():
+    from content_model import Phase
+
+    assert Phase.model_validate(_phase_fields()).outcomes == ["Do one thing"]
+
+
+@pytest.mark.parametrize(
+    "outcomes",
+    [None, [], [""]],
+    ids=["missing", "empty list", "blank line"],
+)
+def test_a_phase_needs_at_least_one_outcome(outcomes):
+    from pydantic import ValidationError
+
+    from content_model import Phase
+
+    fields = _phase_fields()
+    if outcomes is None:
+        del fields["outcomes"]
+    else:
+        fields["outcomes"] = outcomes
+    with pytest.raises(ValidationError):
+        Phase.model_validate(fields)

@@ -36,12 +36,20 @@
 
     {# Signed out, the next step is the first topic. Stage E turns this card
        into "Continue" for signed-in learners. #}
-    <aside class="aside aside--first" aria-label="Start here">
+    <aside class="aside aside--first" aria-label="About this phase">
       <div class="card">
         <h2 class="aside__heading">Start here</h2>
         <p class="aside__title">{{ first.name }}</p>
         <p class="meta">Topic 1 · {{ first.steps | length }} steps · {{ first.estimated_minutes | duration }}</p>
         <a class="btn btn--primary" href="/curriculum/{{ phase.slug }}/{{ first.slug }}">Start →</a>
+      </div>
+      <div class="card">
+        <h2 class="aside__heading">By the end you can</h2>
+        <ul class="ticklist ticklist--arrow aside__list">
+          {% for outcome in phase.outcomes %}
+          <li>{{ outcome }}</li>
+          {% endfor %}
+        </ul>
       </div>
     </aside>
   </div>

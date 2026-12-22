@@ -31,6 +31,7 @@ def _curriculum() -> Curriculum:
         name="Phase One",
         short_description="d",
         description="d",
+        outcomes=["Do one thing"],
         order=1,
         topics=[_topic("first-topic")],
         estimated_minutes=1,

@@ -12,10 +12,15 @@ description: >-
   learn what a large language model actually does when it generates text, get a
   working development environment and make your first authenticated API call,
   build the vocabulary of tokens and context windows, learn to judge models
-  rather than trust leaderboards, and develop real intuition for what an LLM
+  rather than trust leaderboards, and develop an intuition for what an LLM
   feature costs in tokens, latency, and money. The phase closes by running the
   same prompt against a hosted model and a local one, measuring both, and
   publishing what you found.
+outcomes:
+- Explain what a language model does when it writes text
+- Call a model's API from your own code
+- Estimate what an AI feature costs in tokens, time and money
+- Run a hosted and a local model side by side, and publish what you found
 topics:
 - how-llms-work
 - first-api-call

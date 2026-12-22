@@ -125,6 +125,10 @@ class _PhaseFields(BaseModel):
     name: str = Field(min_length=1)
     short_description: str = Field(min_length=1)
     description: str = Field(min_length=1)
+    # What a learner can do once the phase is done: a few short lines, each
+    # starting with a verb. Required, because the home page and the phase
+    # page show them; a written phase without them would leave a hole.
+    outcomes: list[Annotated[str, Field(min_length=1)]] = Field(min_length=1)
     order: int = Field(ge=1)
     hands_on_verification: HandsOnVerification | None = None
 

@@ -55,6 +55,15 @@
       "title": "Description",
       "type": "string"
     },
+    "outcomes": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Outcomes",
+      "type": "array"
+    },
     "order": {
       "minimum": 1,
       "title": "Order",
@@ -87,6 +96,7 @@
     "name",
     "short_description",
     "description",
+    "outcomes",
     "order",
     "topics"
   ],
