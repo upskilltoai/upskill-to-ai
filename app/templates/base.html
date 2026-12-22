@@ -35,10 +35,13 @@
 <body>
   {% set in_curriculum = request.url.path.startswith("/curriculum") %}
   <header class="site-header">
-    <a href="/" class="logo"><span class="logo__mark" aria-hidden="true">U</span>Upskill to AI</a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="/curriculum"{% if in_curriculum %} class="is-current"{% endif %}{% if request.url.path == "/curriculum" %} aria-current="page"{% endif %}>Curriculum</a>
-    </nav>
+    <div class="site-header__inner">
+      <a href="/" class="logo"><span class="logo__mark" aria-hidden="true">U</span>Upskill to AI</a>
+      {# "How it works" joins when its page exists; sign-in arrives in Stage D. #}
+      <nav class="site-nav" aria-label="Main">
+        <a href="/curriculum"{% if in_curriculum %} class="is-current"{% endif %}{% if request.url.path == "/curriculum" %} aria-current="page"{% endif %}>The path</a>
+      </nav>
+    </div>
   </header>
 
   <main>
@@ -46,7 +49,11 @@
   </main>
 
   <footer class="site-footer">
-    <p>Upskill to AI · Free for everyone · <a href="https://github.com/upskilltoai/upskill-to-ai">Built in the open</a></p>
+    <div class="site-footer__inner">
+      <span>Upskill to AI</span>
+      <span>Free for everyone</span>
+      <a href="https://github.com/upskilltoai/upskill-to-ai">Built in the open</a>
+    </div>
   </footer>
 </body>
 </html>

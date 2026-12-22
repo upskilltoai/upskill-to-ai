@@ -221,7 +221,10 @@ def test_outside_links_open_in_a_new_tab_and_say_so(test_curriculum):
 
 def test_topic_page_breadcrumb_leads_back_to_its_phase(test_curriculum):
     response = client.get("/curriculum/phase1/test-topic")
-    assert '<a href="/curriculum/phase1">Test Phase</a>' in response.text
+    crumbs = response.text.split('aria-label="Breadcrumb"', 1)[1].split("</nav>", 1)[0]
+    # Back up the hierarchy: the path, then this topic's phase by its number.
+    assert '<a href="/curriculum">The path</a>' in crumbs
+    assert '<a href="/curriculum/phase1">Phase 1</a>' in crumbs
 
 
 def test_optional_steps_are_tagged_and_others_are_not(test_curriculum):

@@ -92,7 +92,6 @@
   --accent-strong: var(--accent);
   --text-h1: var(--text-2xl);
   --text-h1-phone: var(--text-2xl);
-  --text-h2: var(--text-xl);
   --text-h3: var(--text-lg);
   --text-intro: var(--text-lg);
   --text-lead: var(--text-xl);
@@ -102,8 +101,6 @@
   --text-tiny: var(--text-xs);
   --space-16: 64px;
   --space-24: 96px;
-  --control-lg: 48px;
-  --control-md: 40px;
   --control-sm: 32px;
   --icon-size: 14px;
 }
@@ -286,33 +283,44 @@ code {
    ======================================================================== */
 
 /* ---- Site header --------------------------------------------------- */
+/* Sticky, and see-through enough that content scrolls under it. Its own
+   view-transition name keeps it still while the page below cross-fades. */
 .site-header {
-  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: var(--border) solid var(--line);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(8px);
+  view-transition-name: site-header;
+}
+
+.site-header__inner {
   max-width: var(--width-site);
+  height: var(--header-height);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-6);
+  padding: 0 var(--space-6);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-8);
 }
 
 .site-nav {
   display: flex;
   align-items: center;
   gap: var(--space-6);
+  font-size: var(--text-sm);
 }
 
 .site-nav a {
   color: var(--muted);
-  font-size: var(--text-small);
   font-weight: 500;
+  text-decoration: none;
 }
 
 .site-nav a:hover,
 .site-nav a.is-current {
-  color: var(--ink);
-  text-decoration: none;
+  color: var(--text);
 }
 
 /* ---- Logo ---------------------------------------------------------- */
@@ -320,12 +328,9 @@ code {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  color: var(--ink);
-  font-weight: 700;
+  color: var(--text);
+  font-weight: 650;
   letter-spacing: var(--tracking-tight);
-}
-
-.logo:hover {
   text-decoration: none;
 }
 
@@ -337,38 +342,36 @@ code {
   border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-accent);
-  font-size: var(--text-small);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 750;
+  letter-spacing: 0;
 }
 
 /* ---- Site footer --------------------------------------------------- */
 .site-footer {
-  margin-top: var(--space-24);
+  margin-top: var(--space-18);
   border-top: var(--border) solid var(--line);
 }
 
-.site-footer p {
+.site-footer__inner {
   max-width: var(--width-site);
   margin: 0 auto;
-  padding: var(--space-8) var(--space-6);
-  text-align: center;
-  font-size: var(--text-small);
+  padding: var(--space-8) var(--space-6) var(--space-12);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  font-size: var(--text-sm);
   color: var(--muted);
-}
-
-.site-footer a {
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .site-footer a:hover {
-  color: var(--ink);
+  color: var(--text);
 }
 
-/* ---- Page header --------------------------------------------------- */
-.page-header {
-  padding: var(--space-12) 0 var(--space-10);
+/* ---- Page head ----------------------------------------------------- */
+/* Top of every inner page: breadcrumb, title, lead, meta, progress. */
+.page-head {
+  padding: var(--space-10) 0 var(--space-8);
 }
 
 .breadcrumb ol {
@@ -377,70 +380,241 @@ code {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  font-size: var(--text-small);
-  color: var(--faint);
-  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--muted);
 }
 
 .breadcrumb li + li::before {
   content: "›";
+  content: "›" / "";
   margin-right: var(--space-2);
+  color: var(--faint);
 }
 
 .breadcrumb a {
   color: var(--muted);
+  text-decoration: none;
 }
 
-.page-header p {
+.breadcrumb a:hover {
+  color: var(--text);
+}
+
+.breadcrumb + h1 {
   margin-top: var(--space-4);
-  font-size: var(--text-intro);
-  line-height: 1.6;
+}
+
+.page-head__lead {
+  margin-top: var(--space-3);
+  max-width: var(--width-read);
+  font-size: var(--text-lg);
+  line-height: 1.5;
   color: var(--muted);
 }
 
-/* ---- Buttons and links --------------------------------------------- */
-.btn-primary,
-.btn-quiet {
+.page-head__meta {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.page-head__progress {
+  margin-top: var(--space-5);
+  max-width: var(--width-read);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+/* ---- Button -------------------------------------------------------- */
+/* At most one --primary per screen. */
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: 0 var(--space-6);
-  border: 0;
+  padding: var(--space-3) var(--space-5);
+  border: var(--border) solid transparent;
   border-radius: var(--radius-md);
   font: inherit;
+  font-size: var(--text-sm);
   font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
   cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease;
 }
 
-.btn-primary {
-  min-height: var(--control-lg);
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary {
   background: var(--accent);
   color: var(--on-accent);
 }
 
-.btn-primary:hover {
-  background: var(--accent-strong);
-  text-decoration: none;
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
 }
 
-.btn-quiet {
-  min-height: var(--control-md);
-  background: var(--line-soft);
-  color: var(--ink);
-  font-weight: 500;
+.btn--ghost {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
 }
 
-.btn-quiet:hover {
-  background: var(--line);
-  text-decoration: none;
+.btn--ghost:hover {
+  border-color: var(--faint);
 }
 
-.link-more {
+.btn--lg {
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-base);
+}
+
+/* ---- Status chip --------------------------------------------------- */
+/* Always an icon and a word in the markup, never colour alone. Each
+   colour has one meaning: pass, wait (checking), fail, here, soon. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
   font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
-/* ---- Chip ---------------------------------------------------------- */
+.status--pass {
+  background: var(--pass-soft);
+  color: var(--pass);
+}
+
+.status--wait {
+  background: var(--wait-soft);
+  color: var(--wait);
+}
+
+.status--fail {
+  background: var(--fail-soft);
+  color: var(--fail);
+}
+
+.status--here {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status--soon {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+/* ---- Meta ---------------------------------------------------------- */
+/* Step type, time, counts, dates: mono, small, muted. */
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* ---- Eyebrow ------------------------------------------------------- */
+/* A section's label above its heading. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+/* ---- Progress bar -------------------------------------------------- */
+/* The native <progress value max>: the value is an attribute, so no inline
+   width (which the Content-Security-Policy would block), and screen readers
+   announce it. Always shown next to the same number in words. */
+.progress {
+  display: block;
+  width: 100%;
+  height: var(--progress-height);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+  appearance: none;
+}
+
+.progress::-webkit-progress-bar {
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  transition: inline-size 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+/* ---- Card ---------------------------------------------------------- */
+.card {
+  padding: var(--space-6);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+/* ---- Tick list ----------------------------------------------------- */
+/* ✓ for what you have or did; --arrow (→) for what you'll be able to do.
+   The marks are decoration: `/ ""` gives them empty alt text, so screen
+   readers read the item, not "check mark". */
+.ticklist {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ticklist li {
+  display: grid;
+  grid-template-columns: var(--space-5) 1fr;
+  gap: var(--space-3);
+}
+
+.ticklist li::before {
+  content: "✓";
+  content: "✓" / "";
+  color: var(--pass);
+  font-weight: 700;
+}
+
+.ticklist--arrow li::before {
+  content: "→";
+  content: "→" / "";
+  color: var(--accent);
+}
+
+/* ---- Callout ------------------------------------------------------- */
+/* An honest note: cost, readiness. */
+.callout {
+  max-width: var(--width-read);
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+/* ---- Chip (transitional) ------------------------------------------- */
+/* The old chip, kept until the path and the steps are rebuilt on the
+   status chip and meta above; then this section goes. */
 .chip {
   display: inline-flex;
   align-items: center;

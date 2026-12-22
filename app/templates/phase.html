@@ -5,12 +5,12 @@
 
 {% block content %}
 <div class="read">
-  <header class="page-header">
+  <header class="page-head">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <ol><li><a href="/curriculum">Curriculum</a></li></ol>
+      <ol><li><a href="/curriculum">The path</a></li><li>Phase {{ phase.order }}</li></ol>
     </nav>
     <h1>{{ phase.name }}</h1>
-    <p>{{ phase.description }}</p>
+    <p class="page-head__lead">{{ phase.description }}</p>
   </header>
 
   <section aria-labelledby="topics-heading">

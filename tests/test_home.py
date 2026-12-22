@@ -1,3 +1,5 @@
+import re
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -30,10 +32,12 @@ def test_home_starts_phase_one_and_shows_the_whole_roadmap():
     curriculum = app.state.curriculum
     first = curriculum.phases[0]
     # The main action opens the first phase's page, taken from the data.
-    assert (
-        f'href="/curriculum/{first.slug}" class="btn-primary">Start Phase {first.order}'
-        in response.text
+    start = re.search(
+        rf'<a href="/curriculum/{first.slug}"[^>]*>Start Phase {first.order}<',
+        response.text,
     )
+    assert start, "no 'Start Phase' link to the first phase"
+    assert "btn--primary" in start.group()  # it's the page's one primary action
     # Every written phase links to its page; every planned one is named, not linked.
     for phase in curriculum.phases:
         assert f'href="/curriculum/{phase.slug}"' in response.text
