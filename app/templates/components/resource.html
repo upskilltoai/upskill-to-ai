@@ -1,24 +1,22 @@
-{# A link to an outside resource: opens in a new tab, and says so. Used for
-   a step's title when it has one resource, and for each listed resource.
-   `label` defaults to the resource's own label (or its URL, for the rare
-   resource written without one). #}
+{# An outside resource as a button (docs/design.md §3): opens in a new tab,
+   and says so to screen readers. `label` defaults to the resource's own
+   label; a step passes its title for the rare resource written without one,
+   and the URL is the last resort. #}
 {% macro resource_link(resource, label=none) -%}
-{#- The last word and the ↗ icon are kept on one line, so the icon never
-    wraps onto a line by itself. -#}
-{%- set words = (label or resource.label or resource.url).rsplit(" ", 1) -%}
 <a class="resource" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">
-  {%- if words | length == 2 %}{{ words[0] }} {% endif -%}
-  <span class="nowrap">{{ words[-1] }}<svg class="resource__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+  <span>{{ resource.label or label or resource.url }}</span>
+  <span class="resource__arrow" aria-hidden="true">↗</span>
   <span class="visually-hidden"> (opens in a new tab)</span>
 </a>
 {%- endmacro %}
 
-{% macro resource_list(resources) -%}
-<ul class="step__resources">
+{# A step's or a variant's resources, each with its note under it. #}
+{% macro resource_list(resources, fallback_label=none) -%}
+<ul class="resources">
   {% for resource in resources %}
   <li>
-    {{ resource_link(resource) }}
-    {% if resource.note %}<span class="resource-note">{{ resource.note }}</span>{% endif %}
+    {{ resource_link(resource, fallback_label if resources | length == 1 else none) }}
+    {% if resource.note %}<p class="resource-note">{{ resource.note }}</p>{% endif %}
   </li>
   {% endfor %}
 </ul>

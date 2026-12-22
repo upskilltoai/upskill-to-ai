@@ -1,75 +1,69 @@
 {% extends "base.html" %}
-{% from "components/resource.html" import resource_link, resource_list %}
+{% from "components/step.html" import step_item %}
 
 {% block title %}{{ topic.name }} - Upskill to AI{% endblock %}
 {% block description %}{{ topic.description }}{% endblock %}
 
 {% block content %}
-<div class="read">
+{# Where this topic sits in its phase: for "Topic 4 of 8" and the pager. #}
+{% set index = (phase.topics | map(attribute="slug") | list).index(topic.slug) %}
+{% set previous = phase.topics[index - 1] if index > 0 else none %}
+{% set next = phase.topics[index + 1] if index + 1 < phase.topics | length else none %}
+<div class="page">
   <header class="page-head">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <ol>
         <li><a href="/curriculum">The path</a></li>
         <li><a href="/curriculum/{{ phase.slug }}">Phase {{ phase.order }}</a></li>
+        <li>Topic {{ index + 1 }} of {{ phase.topics | length }}</li>
       </ol>
     </nav>
     <h1>{{ topic.name }}</h1>
     <p class="page-head__lead">{{ topic.description }}</p>
+    <p class="page-head__meta meta">
+      <span>{{ topic.steps | length }} steps</span>
+      <span>{{ topic.estimated_minutes | duration }}</span>
+    </p>
   </header>
 
-  <section aria-labelledby="objectives-heading">
-    <div class="section__head">
-      <h2 id="objectives-heading">What you'll be able to do</h2>
-    </div>
-    <ul class="objectives">
-      {% for objective in topic.objectives %}
-      <li>{{ objective.text }}</li>
-      {% endfor %}
-    </ul>
-  </section>
+  <div class="with-aside">
+    <div>
+      <ol class="steps" aria-label="Steps">
+        {% for step in topic.steps %}
+        {{ step_item(step, up_next=loop.first) }}
+        {% endfor %}
+      </ol>
 
-  <section class="section" aria-labelledby="steps-heading">
-    <div class="section__head">
-      <h2 id="steps-heading">Steps</h2>
-      <span class="section__count">{{ topic.steps | length }} steps · {{ topic.estimated_minutes | duration }}</span>
+      <nav class="pager" aria-label="Topics">
+        {% if previous %}
+        <a class="pager__link" href="/curriculum/{{ phase.slug }}/{{ previous.slug }}">
+          <span class="meta">‹ Previous</span><strong>{{ previous.name }}</strong>
+        </a>
+        {% endif %}
+        {% if next %}
+        <a class="pager__link pager__link--next" href="/curriculum/{{ phase.slug }}/{{ next.slug }}">
+          <span class="meta">Next ›</span><strong>{{ next.name }}</strong>
+        </a>
+        {% endif %}
+      </nav>
     </div>
-    <ol class="item-list">
-      {% for step in topic.steps %}
-      <li class="step">
-        <span class="item__num">{{ "%02d" | format(loop.index) }}</span>
-        <div>
-          <div class="step__tags">
-            <span class="chip">{{ step.action | capitalize }}</span>
-            {% if step.optional %}<span class="chip chip--outline">Optional</span>{% endif %}
-          </div>
-          {# One resource: the title is the link. Otherwise it's plain, and the
-             resources (or the variants) are listed under the description. #}
-          {% if step.resources and step.resources | length == 1 %}
-          <h3 class="step__title">{{ resource_link(step.resources[0], step.title) }}</h3>
-          {% else %}
-          <h3 class="step__title">{{ step.title }}</h3>
-          {% endif %}
-          <p class="step__desc">{{ step.description }}</p>
 
-          {% if step.resources and step.resources | length > 1 %}
-          {{ resource_list(step.resources) }}
-          {% elif step.variants %}
-          <div class="tabs">
-            {% for variant in step.variants %}
-            {% set tab_id = "tab-" ~ step.uuid ~ "-" ~ loop.index %}
-            <input class="tabs__input" type="radio" name="variants-{{ step.uuid }}" id="{{ tab_id }}"{% if loop.first %} checked{% endif %} />
-            <label class="tabs__tab" for="{{ tab_id }}">{{ variant.label }}</label>
-            <div class="tabs__panel">
-              <p class="step__desc">{{ variant.description }}</p>
-              {{ resource_list(variant.resources) }}
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
-        </div>
-      </li>
-      {% endfor %}
-    </ol>
-  </section>
+    <aside class="aside" aria-label="About this topic">
+      <div class="card">
+        <h2 class="aside__heading">You'll be able to</h2>
+        <ul class="ticklist ticklist--arrow aside__list">
+          {% for objective in topic.objectives %}
+          <li>{{ objective.text }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="card">
+        <h2 class="aside__heading">Phase {{ phase.order }}</h2>
+        <p class="aside__title">{{ phase.name }}</p>
+        <p class="meta">{{ phase.topics | length }} topics · {{ phase.estimated_minutes | duration }}</p>
+        <p class="aside__link"><a href="/curriculum/{{ phase.slug }}">See the map</a></p>
+      </div>
+    </aside>
+  </div>
 </div>
 {% endblock %}

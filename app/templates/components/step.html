@@ -1,0 +1,43 @@
+{% from "components/resource.html" import resource_list %}
+
+{# One step on the topic page (docs/design.md §3): a <details>, so it opens
+   and closes without JavaScript and with the keyboard. The summary row is
+   the toggle; its text is plain spans, not a heading, because a <summary>
+   acts as a button and would swallow a heading's meaning.
+
+   up_next: the first step not yet done (until Stage E: the first step).
+   It's open, lifted and labelled; every other step starts closed. #}
+{% macro step_item(step, up_next=false) -%}
+<li class="step{% if up_next %} step--next{% endif %}">
+  <details{% if up_next %} open{% endif %}>
+    <summary class="step__summary">
+      <span class="step__check" aria-hidden="true"></span>
+      <span class="step__head">
+        {% if up_next %}<span class="eyebrow">Up next</span>{% endif %}
+        {# Only the words are capitalised (by CSS); "~13 min" stays as written. #}
+        <span class="meta"><span class="step__type">{{ step.action }}</span>{% if step.duration_minutes %} · {{ step.duration_minutes | duration }}{% endif %}{% if step.optional %} · <span class="step__type">Optional</span>{% endif %}</span>
+        <span class="step__title">{{ step.title }}</span>
+      </span>
+    </summary>
+    <div class="step__body">
+      <p class="step__desc">{{ step.description }}</p>
+      {% if step.resources %}
+      {{ resource_list(step.resources, fallback_label=step.title) }}
+      {% elif step.variants %}
+      {# Radio-input tabs: no JavaScript, arrow keys switch them. #}
+      <div class="tabs">
+        {% for variant in step.variants %}
+        {% set tab_id = "tab-" ~ step.uuid ~ "-" ~ loop.index %}
+        <input class="tabs__input" type="radio" name="variants-{{ step.uuid }}" id="{{ tab_id }}"{% if loop.first %} checked{% endif %} />
+        <label class="tabs__tab" for="{{ tab_id }}">{{ variant.label }}</label>
+        <div class="tabs__panel">
+          <p class="step__desc">{{ variant.description }}</p>
+          {{ resource_list(variant.resources) }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </details>
+</li>
+{%- endmacro %}

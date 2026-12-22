@@ -85,7 +85,6 @@
      rebuilt in the redesign. Each rebuilt component moves to the new names
      and its aliases are deleted; when this block is empty, it goes. */
   --ink: var(--text);
-  --ink-soft: var(--text);
   --line-soft: var(--surface-2);
   --canvas: var(--surface);
   --canvas-alt: var(--surface-2);
@@ -101,8 +100,6 @@
   --text-tiny: var(--text-xs);
   --space-16: 64px;
   --space-24: 96px;
-  --control-sm: 32px;
-  --icon-size: 14px;
 }
 
 /* Colour: dark. Same names, so nothing below changes between themes. */
@@ -473,6 +470,39 @@ code {
 .btn--lg {
   padding: var(--space-4) var(--space-6);
   font-size: var(--text-base);
+}
+
+/* ---- Resource button ----------------------------------------------- */
+/* An outside resource: a bordered button, the label then ↗. */
+.resource {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: border-color 120ms ease;
+}
+
+.resource:hover {
+  border-color: var(--accent);
+}
+
+.resource__arrow {
+  color: var(--accent);
+}
+
+.resource-note {
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
 }
 
 /* ---- Status chip --------------------------------------------------- */
@@ -863,71 +893,118 @@ a.item:focus-visible {
   }
 }
 
-/* ---- Step row (an item on the topic page) -------------------------- */
-.step {
+/* ---- Step ---------------------------------------------------------- */
+/* One <details> per step. Up next is open and lifted; the rest are one-line
+   summaries that open on click. The browser's own disclosure triangle is
+   replaced by a chevron at the end of the row. */
+.steps {
+  list-style: none;
+  padding: 0;
   display: grid;
-  grid-template-columns: var(--space-8) 1fr;
+  gap: var(--space-2);
+}
+
+.step details {
+  border: var(--border) solid transparent;
+  border-radius: var(--radius-md);
+}
+
+.step__summary {
+  display: grid;
+  grid-template-columns: var(--check-size) minmax(0, 1fr) auto;
   gap: var(--space-4);
-  padding: var(--space-6);
+  align-items: start;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  list-style: none;
+  cursor: pointer;
 }
 
-.step .item__num {
-  padding-top: var(--space-1);
+.step__summary::-webkit-details-marker {
+  display: none;
 }
 
-.step__tags {
+.step__summary::after {
+  content: "›";
+  content: "›" / "";
+  color: var(--muted);
+  font-size: var(--text-lg);
+  line-height: 1;
+  transition: transform 150ms ease;
+}
+
+.step details[open] > .step__summary::after {
+  transform: rotate(90deg);
+}
+
+.step__summary:hover {
+  background: var(--surface-2);
+}
+
+.step__check {
+  width: var(--check-size);
+  height: var(--check-size);
+  border: var(--underline) solid var(--line);
+  border-radius: var(--radius-pill);
+}
+
+.step__head {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.step__type {
+  text-transform: uppercase;
 }
 
 .step__title {
-  font-size: var(--text-h3);
-}
-
-.step__desc {
-  margin-top: var(--space-2);
-  color: var(--muted);
-}
-
-.step__resources {
-  list-style: none;
-  padding: 0;
-  margin-top: var(--space-4);
-  display: grid;
-  gap: var(--space-2);
-}
-
-@media (max-width: 639px) {
-  .step {
-    grid-template-columns: var(--space-6) 1fr;
-    padding: var(--space-4);
-  }
-}
-
-/* ---- Resource link ------------------------------------------------- */
-.resource {
-  display: inline;
   font-weight: 600;
 }
 
-.resource__icon {
-  display: inline-block;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  margin-left: var(--space-1);
-  vertical-align: -1px;
+/* The body lines up with the title, past the tick column. */
+.step__body {
+  padding: 0 var(--space-5) var(--space-5)
+    calc(var(--space-5) + var(--check-size) + var(--space-4));
 }
 
-.resource .nowrap {
-  white-space: nowrap;
-}
-
-.resource-note {
-  display: block;
-  font-size: var(--text-small);
+.step__desc {
+  max-width: var(--width-read);
   color: var(--muted);
+}
+
+.resources {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.step--next details {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.step--next .step__summary:hover {
+  background: transparent;
+}
+
+.step--next .step__check {
+  border-color: var(--accent);
+}
+
+@media (max-width: 819px) {
+  .step__summary {
+    padding: var(--space-4);
+  }
+
+  .step__body {
+    padding: 0 var(--space-4) var(--space-4);
+  }
 }
 
 /* ---- Variant tabs --------------------------------------------------
@@ -951,21 +1028,21 @@ a.item:focus-visible {
 .tabs__tab {
   display: inline-flex;
   align-items: center;
-  min-height: var(--control-sm);
+  padding: var(--space-2) 0;
   margin-bottom: calc(-1 * var(--border));
   border-bottom: var(--underline) solid transparent;
   color: var(--muted);
-  font-size: var(--text-small);
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
 }
 
 .tabs__tab:hover {
-  color: var(--ink);
+  color: var(--text);
 }
 
 .tabs__input:checked + .tabs__tab {
-  color: var(--ink);
+  color: var(--text);
   border-bottom-color: var(--accent);
 }
 
@@ -988,13 +1065,41 @@ a.item:focus-visible {
   display: block;
 }
 
-.tabs__panel .step__resources {
+.tabs__panel .resources {
   margin-top: var(--space-3);
 }
 
 /* The tabs sit inside a step; their bottom line would double the row's. */
 .step .tabs {
   border-bottom: 0;
+}
+
+/* ---- Pager --------------------------------------------------------- */
+/* Previous and next topic, so a learner never goes back up to move on. */
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+}
+
+.pager__link {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.pager__link:hover {
+  border-color: var(--faint);
+}
+
+.pager__link--next {
+  grid-column: 2;
+  text-align: right;
 }
 
 /* ---- Aside --------------------------------------------------------- */
@@ -1037,6 +1142,16 @@ a.item:focus-visible {
   margin-top: var(--space-4);
 }
 
+.aside__list {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.aside__link {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
 @media (max-width: 819px) {
   .with-aside {
     grid-template-columns: minmax(0, 1fr);
@@ -1072,34 +1187,6 @@ a.item:focus-visible {
   max-width: var(--width-read);
   margin: 0 auto;
   padding: 0 var(--space-6);
-}
-
-.section {
-  margin-top: var(--space-12);
-}
-
-.section__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.section__count {
-  font-size: var(--text-small);
-  color: var(--muted);
-}
-
-.objectives {
-  padding-left: var(--space-5);
-  display: grid;
-  gap: var(--space-2);
-  color: var(--ink-soft);
-}
-
-.objectives li::marker {
-  color: var(--faint);
 }
 
 /* Home */

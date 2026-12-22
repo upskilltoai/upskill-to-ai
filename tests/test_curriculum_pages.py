@@ -199,26 +199,62 @@ def test_topic_page_lists_objectives_and_steps(test_curriculum):
     assert "Read the test pages" in response.text
 
 
-def test_single_resource_step_title_is_the_link(test_curriculum):
+def _steps(html: str) -> list[str]:
+    """Each step's markup on a topic page, in order."""
+    return html.split('<li class="step')[1:]
+
+
+def test_a_steps_resource_is_a_button_and_its_title_plain_text(test_curriculum):
     response = client.get("/curriculum/phase1/test-topic")
-    assert "Watch" in response.text  # the action chip
-    # The link goes to the step's resource, and its text is the step's title.
+    first = _steps(response.text)[0]
+    # The title is plain text now: the resource is a separate button.
+    assert '<span class="step__title">Watch the test video</span>' in first
     opening = (
         '<a class="resource" href="https://example.com/video" target="_blank" '
         'rel="noopener noreferrer">'
     )
-    assert opening in response.text
-    link = response.text.split(opening, 1)[1].split("</a>", 1)[0]
-    assert re.sub(r"<[^>]+>", "", link).startswith("Watch the test video")
+    assert opening in first
+    # The test resource has no label of its own, so the button says the
+    # step's title rather than a bare URL.
+    button = first.split(opening, 1)[1].split("</a>", 1)[0]
+    assert re.sub(r"<[^>]+>", "", button).strip().startswith("Watch the test video")
 
 
-def test_multi_resource_step_title_is_plain_text(test_curriculum):
+def test_each_of_several_resources_gets_its_own_button(test_curriculum):
     response = client.get("/curriculum/phase1/test-topic")
-    # More than one resource: the title can't point at a single URL...
-    assert '<h3 class="step__title">Read the test pages</h3>' in response.text
-    # ...so each resource is listed separately instead.
-    assert 'href="https://example.com/one"' in response.text
-    assert 'href="https://example.com/two"' in response.text
+    second = _steps(response.text)[1]
+    assert second.count('class="resource"') == 2
+    assert 'href="https://example.com/one"' in second
+    assert 'href="https://example.com/two"' in second
+
+
+def test_the_first_step_is_up_next_and_open_and_the_rest_start_closed(test_curriculum):
+    steps = _steps(client.get("/curriculum/phase1/test-topic").text)
+    assert "step--next" in steps[0] and "<details open>" in steps[0]
+    assert "Up next" in steps[0]
+    for later in steps[1:]:
+        assert "<details>" in later and "Up next" not in later
+
+
+def test_topic_position_and_pager_come_from_the_phase(test_curriculum):
+    first = client.get("/curriculum/phase1/test-topic").text
+    last = client.get("/curriculum/phase1/second-topic").text
+    assert "Topic 1 of 2" in first and "Topic 2 of 2" in last
+    first_pager = first.split('aria-label="Topics"', 1)[1].split("</nav>", 1)[0]
+    last_pager = last.split('aria-label="Topics"', 1)[1].split("</nav>", 1)[0]
+    # The first topic only goes forward; the last only back.
+    assert "Previous" not in first_pager
+    assert 'href="/curriculum/phase1/second-topic"' in first_pager
+    assert "Next" not in last_pager
+    assert 'href="/curriculum/phase1/test-topic"' in last_pager
+
+
+def test_the_objectives_sit_in_the_side_column(test_curriculum):
+    response = client.get("/curriculum/phase1/test-topic")
+    aside = response.text.split('aria-label="About this topic"', 1)[1]
+    aside = aside.split("</aside>", 1)[0]
+    assert "You'll be able to" in aside
+    assert "Test objective text" in aside
 
 
 def test_variant_tabs_show_their_own_description_and_phrased_link(test_curriculum):
@@ -252,8 +288,10 @@ def test_topic_page_breadcrumb_leads_back_to_its_phase(test_curriculum):
 
 def test_optional_steps_are_tagged_and_others_are_not(test_curriculum):
     response = client.get("/curriculum/phase1/test-topic")
-    # Two of the three test steps are optional.
-    assert response.text.count(">Optional</span>") == 2
+    # Two of the three test steps are optional; it's part of each one's
+    # type line ("read · ~10 min · Optional", the words in capitals by CSS).
+    optional = [s for s in _steps(response.text) if '"step__type">Optional<' in s]
+    assert len(optional) == 2
 
 
 def test_unknown_phase_and_topic_404(test_curriculum):
