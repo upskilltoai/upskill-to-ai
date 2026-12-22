@@ -1,0 +1,29 @@
+{# The path: the one picture of "where am I" (docs/design.md §3). Used for
+   the phases (Home, The path) and for a phase's topics (Phase, Dashboard).
+
+   state: "done", "current" (the next place to go), "upcoming", or "soon"
+          (planned, not written: no link).
+   heading: the stop title's heading level, so headings stay in order under
+          whatever heading the path sits beneath.
+   side_meta / action: what sits at the right (under the title on phones). #}
+{% macro stop(number, title, href=none, description=none, state="upcoming",
+              capstone=false, heading=2, side_meta=none, action=none, chip=none) -%}
+<li class="stop stop--{{ state }}{% if capstone %} stop--capstone{% endif %}">
+  <span class="stop__dot" aria-hidden="true"><span>
+    {%- if state == "done" %}✓{% elif capstone %}★{% else %}{{ number }}{% endif -%}
+  </span></span>
+  <div class="stop__body">
+    {% if capstone %}<p class="eyebrow">Capstone</p>{% endif %}
+    <h{{ heading }} class="stop__title">
+      {%- if href %}<a href="{{ href }}">{{ title }}</a>{% else %}{{ title }}{% endif -%}
+    </h{{ heading }}>
+    {% if description %}<p class="stop__desc">{{ description }}</p>{% endif %}
+    {% if chip %}<p class="stop__tag"><span class="status status--{{ chip.kind }}">{{ chip.text }}</span></p>{% endif %}
+  </div>
+  <div class="stop__side">
+    {% if side_meta %}<span class="meta">{{ side_meta }}</span>{% endif %}
+    {% if action %}<a class="btn btn--primary" href="{{ action.href }}">{{ action.text }}</a>{% endif %}
+    {% if state == "soon" %}<span class="status status--soon">Coming soon</span>{% endif %}
+  </div>
+</li>
+{%- endmacro %}

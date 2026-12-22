@@ -1,36 +1,30 @@
 {% extends "base.html" %}
+{% from "components/path.html" import stop %}
 
-{% block title %}Curriculum - Upskill to AI{% endblock %}
+{% block title %}The path - Upskill to AI{% endblock %}
 
 {% block content %}
-<div class="read">
+<div class="page">
   <header class="page-head">
     <h1>The path</h1>
+    <p class="page-head__lead">Phase 1 is open now. The rest are on the way.</p>
   </header>
 
-  <ol class="item-list">
+  <ol class="path" aria-label="Phases">
     {% for phase in phases %}
-    <li>
-      <a class="item" href="/curriculum/{{ phase.slug }}">
-        <span class="item__num">{{ "%02d" | format(phase.order) }}</span>
-        <span>
-          <span class="item__title">{{ phase.name }}</span>
-          <span class="item__desc">{{ phase.short_description }}</span>
-        </span>
-        <span class="item__meta">{{ phase.topics | length }} topics · {{ phase.estimated_minutes | duration }}</span>
-      </a>
-    </li>
+    {# The first written phase is where a visitor starts, so it's the current
+       stop and the only one with a button: one primary action per screen. #}
+    {{ stop(phase.order, phase.name,
+            href="/curriculum/" ~ phase.slug,
+            description=phase.short_description,
+            state="current" if loop.first else "upcoming",
+            side_meta=(phase.topics | length) ~ " topics · " ~ (phase.estimated_minutes | duration),
+            action={"href": "/curriculum/" ~ phase.slug, "text": "Open"} if loop.first else none) }}
     {% endfor %}
     {# Planned phases: named so the whole path is visible, but not links,
        since there's nothing behind them yet. #}
     {% for planned in planned_phases %}
-    <li>
-      <div class="item item--soon">
-        <span class="item__num">{{ "%02d" | format(planned.order) }}</span>
-        <span class="item__title">{{ planned.name }}</span>
-        <span class="item__meta chip">Coming soon</span>
-      </div>
-    </li>
+    {{ stop(planned.order, planned.name, state="soon") }}
     {% endfor %}
   </ol>
 </div>

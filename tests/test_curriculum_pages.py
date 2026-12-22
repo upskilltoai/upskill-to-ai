@@ -169,6 +169,29 @@ def test_phase_page_lists_its_topics(test_curriculum):
     assert "Second Test Topic" in response.text
 
 
+def test_phase_page_starts_at_its_first_topic(test_curriculum):
+    response = client.get("/curriculum/phase1")
+    aside = response.text.split('aria-label="Start here"', 1)[1].split("</aside>", 1)[0]
+    assert "Test Topic" in aside
+    assert 'href="/curriculum/phase1/test-topic"' in aside
+
+
+def test_the_capstone_is_marked_as_the_phase_milestone(test_curriculum):
+    response = client.get("/curriculum/phase1")
+    stops = response.text.split('<li class="stop')[1:]
+    capstone = [s for s in stops if "Second Test Topic" in s][0]
+    ordinary = [s for s in stops if "Second Test Topic" not in s][0]
+    assert "Capstone" in capstone and "Checked automatically" in capstone
+    assert "Capstone" not in ordinary
+
+
+@pytest.mark.parametrize("path", ["/curriculum", "/curriculum/phase1"])
+def test_each_page_has_exactly_one_primary_action(test_curriculum, path):
+    # docs/design.md §3: at most one primary button per screen, and these
+    # pages each have one place to go next.
+    assert client.get(path).text.count("btn--primary") == 1
+
+
 def test_topic_page_lists_objectives_and_steps(test_curriculum):
     response = client.get("/curriculum/phase1/test-topic")
     assert response.status_code == 200

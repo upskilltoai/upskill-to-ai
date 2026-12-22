@@ -64,3 +64,21 @@ def duration(minutes: int) -> str:
 
 
 templates.env.filters["duration"] = duration
+
+
+# The weekly pace the site quotes time against, in hours (docs/design.md §4).
+HOURS_PER_WEEK = 5
+
+
+def pace(minutes: int) -> str:
+    """How long at a steady pace: "about 5 weeks at 5 h a week".
+
+    Hours alone ("~25 h") don't tell a learner with a job how long a phase
+    takes them; a pace does. Rounded, and never less than one week.
+    """
+    weeks = max(1, round(minutes / 60 / HOURS_PER_WEEK))
+    unit = "week" if weeks == 1 else "weeks"
+    return f"about {weeks} {unit} at {HOURS_PER_WEEK} h a week"
+
+
+templates.env.filters["pace"] = pace

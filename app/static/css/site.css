@@ -612,6 +612,135 @@ code {
   background: var(--surface-2);
 }
 
+/* ---- Path and stop ------------------------------------------------- */
+/* The one picture of "where am I": a vertical line with a dot per stop.
+   States: done, current (the next place to go), upcoming, soon (planned),
+   and capstone (a diamond: the milestone that ends every phase). */
+.path {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.path::before {
+  content: "";
+  position: absolute;
+  top: var(--space-4);
+  bottom: var(--space-4);
+  left: calc(var(--dot-size) / 2 - var(--border));
+  width: var(--underline);
+  background: var(--line);
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--dot-size) minmax(0, 1fr) auto;
+  gap: var(--space-5);
+  align-items: start;
+  padding: var(--space-4) 0;
+}
+
+.stop__dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border: var(--underline) solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.stop--done .stop__dot {
+  border-color: var(--pass);
+  background: var(--pass);
+  color: var(--bg);
+}
+
+.stop--current .stop__dot {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+.stop--soon .stop__dot {
+  border-style: dashed;
+}
+
+/* The capstone's dot turns 45° into a diamond; its ★ turns back upright. */
+.stop--capstone .stop__dot {
+  border-radius: var(--radius-md);
+  transform: rotate(45deg) scale(0.86);
+}
+
+.stop--capstone .stop__dot > span {
+  transform: rotate(-45deg);
+}
+
+.stop__title {
+  font-size: var(--text-lg);
+  font-weight: 650;
+}
+
+.stop__title a {
+  text-decoration: none;
+}
+
+.stop__title a:hover {
+  text-decoration: underline;
+}
+
+.stop--soon .stop__title {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.stop--capstone .eyebrow + .stop__title {
+  margin-top: var(--space-1);
+}
+
+.stop__desc {
+  margin-top: var(--space-1);
+  max-width: var(--width-read);
+  color: var(--muted);
+}
+
+.stop__tag {
+  margin-top: var(--space-2);
+}
+
+.stop__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  text-align: right;
+}
+
+@media (max-width: 819px) {
+  .stop {
+    grid-template-columns: var(--dot-size) minmax(0, 1fr);
+  }
+
+  .stop__side {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    text-align: left;
+  }
+
+  .stop__side:empty {
+    display: none;
+  }
+}
+
 /* ---- Chip (transitional) ------------------------------------------- */
 /* The old chip, kept until the path and the steps are rebuilt on the
    status chip and meta above; then this section goes. */
@@ -868,11 +997,76 @@ a.item:focus-visible {
   border-bottom: 0;
 }
 
+/* ---- Aside --------------------------------------------------------- */
+/* The side column on Phase, Topic and Dashboard: small cards with a mono
+   heading. Sticky on wide screens; under the main column on phones. */
+.with-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--width-aside);
+  gap: var(--space-12);
+  align-items: start;
+}
+
+.aside {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-6));
+  display: grid;
+  gap: var(--space-4);
+}
+
+.aside .card {
+  padding: var(--space-5);
+}
+
+.aside__heading {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.aside__title {
+  margin-top: var(--space-3);
+  font-weight: 600;
+}
+
+.aside .btn {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 819px) {
+  .with-aside {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .aside {
+    position: static;
+  }
+
+  /* When the aside holds the page's next step (Phase: "Start here"), it
+     comes first on phones instead of below the whole path. */
+  .aside--first {
+    order: -1;
+  }
+}
+
 /* ========================================================================
    5. Pages
    ======================================================================== */
 
-/* Reading pages: curriculum, phase, topic, 404. */
+/* Full-width pages (The path, Phase): the site's width. */
+.page {
+  width: 100%;
+  max-width: var(--width-site);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}
+
+/* Reading pages: topic, 404. */
 .read {
   width: 100%;
   max-width: var(--width-read);
