@@ -31,6 +31,10 @@
   <link rel="icon" href="{{ static_url('img/favicon.svg') }}" type="image/svg+xml" />
   <link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="{{ static_url('css/site.css') }}" />
+  {# The theme switch's script, in <head> on purpose: a stored light/dark
+     choice must apply before the first paint. Tiny, and served from this
+     site, so the Content-Security-Policy allows it. #}
+  <script src="{{ static_url('js/theme.js') }}"></script>
 </head>
 <body>
   {% set in_curriculum = request.url.path.startswith("/curriculum") %}
@@ -42,6 +46,11 @@
         <a href="/curriculum"{% if in_curriculum %} class="is-current"{% endif %}{% if request.url.path == "/curriculum" %} aria-current="page"{% endif %}>The path</a>
         <a href="/how-it-works" class="site-nav__secondary{% if request.url.path == '/how-it-works' %} is-current{% endif %}"{% if request.url.path == "/how-it-works" %} aria-current="page"{% endif %}>How it works</a>
       </nav>
+      {# Hidden until its script runs: without JavaScript there's no switch,
+         and the site follows the system's light or dark setting. #}
+      <button type="button" class="theme-switch" data-theme-switch hidden>
+        <span class="visually-hidden">Theme: </span><span data-theme-label>Auto</span>
+      </button>
     </div>
   </header>
 
