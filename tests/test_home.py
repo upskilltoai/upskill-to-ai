@@ -66,3 +66,45 @@ def test_locally_the_stylesheet_address_changes_when_the_file_is_saved(monkeypat
         os.utime(css, (saved.st_atime, saved.st_mtime))
     assert before == "/static/css/site.css?v=1000000000"
     assert after != before
+
+
+def test_home_answers_a_visitors_questions_in_order():
+    # docs/design.md §4: what it is, is it for me, how it works, the path,
+    # cost, who builds it, what's new.
+    html = client.get("/").text
+    markers = [
+        "From Software Engineer to AI Engineer.",
+        "Built for engineers who already code.",
+        "Learn it, build it, prove it.",
+        "Ten phases, one application.",
+        "Free, all of it.",
+        "13 years of experience",
+        "Built in the open.",
+    ]
+    positions = [html.index(marker) for marker in markers]
+    assert positions == sorted(positions)
+
+
+def test_after_phase_one_lists_the_phases_own_outcomes():
+    html = client.get("/").text
+    first = app.state.curriculum.phases[0]
+    card = html.split(f"After Phase {first.order}, you can", 1)[1].split("</ul>", 1)[0]
+    for outcome in first.outcomes:
+        assert outcome.replace("'", "&#39;") in card
+
+
+def test_the_home_page_has_one_primary_action():
+    # "Start Phase 1"; Phase 1's "Open" in the path is a ghost button here.
+    assert client.get("/").text.count("btn--primary") == 1
+
+
+def test_whats_new_shows_the_three_newest_updates():
+    from app.templates import templates
+
+    module = templates.env.get_template("components/updates.html").module
+    newest = module.updates[:3]
+    html = client.get("/").text
+    log = html.split('<ul class="log">', 1)[1].split("</ul>", 1)[0]
+    assert log.count("<li>") == 3
+    positions = [log.index(date) for date, _ in newest]
+    assert positions == sorted(positions)

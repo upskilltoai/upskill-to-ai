@@ -22,7 +22,9 @@
   </div>
   <div class="stop__side">
     {% if side_meta %}<span class="meta">{{ side_meta }}</span>{% endif %}
-    {% if action %}<a class="btn btn--primary" href="{{ action.href }}">{{ action.text }}</a>{% endif %}
+    {# action.kind: "primary" (default) or "ghost", when the page already has
+       its one primary action elsewhere (Home: "Start Phase 1"). #}
+    {% if action %}<a class="btn btn--{{ action.kind or 'primary' }}" href="{{ action.href }}">{{ action.text }}</a>{% endif %}
     {% if state == "soon" %}<span class="status status--soon">Coming soon</span>{% endif %}
   </div>
 </li>

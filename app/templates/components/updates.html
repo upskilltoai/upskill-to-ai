@@ -1,0 +1,16 @@
+{# What's new: dated site news, newest first. Edited by hand when something
+   ships; it's site news, not curriculum, so it lives here rather than in
+   the curriculum data (decided 2026-12-22). Dates in Toronto time. #}
+{% set updates = [
+  ("21 Dec 2026", "A new home page, and the full 10-phase path."),
+  ("20 Dec 2026", "A lighter site: one hand-written stylesheet, no build step."),
+  ("15 Dec 2026", "upskilltoai.ca goes live, with Phase 1: 8 topics and 49 steps."),
+] %}
+
+{% macro update_log(limit=3) -%}
+<ul class="log">
+  {% for date, text in updates[:limit] %}
+  <li><span class="meta">{{ date }}</span><span>{{ text }}</span></li>
+  {% endfor %}
+</ul>
+{%- endmacro %}

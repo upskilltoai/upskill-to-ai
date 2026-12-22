@@ -80,26 +80,8 @@
   --check-size: 24px;
   --progress-height: 6px;
   --header-height: 60px;
+  --avatar-size: 64px;
 
-  /* Transitional aliases: old names still used by components not yet
-     rebuilt in the redesign. Each rebuilt component moves to the new names
-     and its aliases are deleted; when this block is empty, it goes. */
-  --ink: var(--text);
-  --line-soft: var(--surface-2);
-  --canvas: var(--surface);
-  --canvas-alt: var(--surface-2);
-  --accent-strong: var(--accent);
-  --text-h1: var(--text-2xl);
-  --text-h1-phone: var(--text-2xl);
-  --text-h3: var(--text-lg);
-  --text-intro: var(--text-lg);
-  --text-lead: var(--text-xl);
-  --text-hero-phone: var(--text-hero);
-  --text-body: var(--text-base);
-  --text-small: var(--text-sm);
-  --text-tiny: var(--text-xs);
-  --space-16: 64px;
-  --space-24: 96px;
 }
 
 /* Colour: dark. Same names, so nothing below changes between themes. */
@@ -771,128 +753,6 @@ code {
   }
 }
 
-/* ---- Chip (transitional) ------------------------------------------- */
-/* The old chip, kept until the path and the steps are rebuilt on the
-   status chip and meta above; then this section goes. */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px var(--space-3);
-  border: var(--border) solid transparent;
-  border-radius: var(--radius-pill);
-  background: var(--line-soft);
-  color: var(--muted);
-  font-size: var(--text-small);
-  font-weight: 500;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.chip--outline {
-  background: transparent;
-  border-color: var(--line);
-}
-
-.chip--accent {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
-
-/* ---- Item list ----------------------------------------------------- */
-.item-list {
-  list-style: none;
-  padding: 0;
-  border: var(--border) solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--canvas);
-  overflow: hidden;
-}
-
-.item-list > li + li {
-  border-top: var(--border) solid var(--line);
-}
-
-.item {
-  display: grid;
-  grid-template-columns: var(--space-8) 1fr auto;
-  align-items: baseline;
-  gap: var(--space-4);
-  padding: var(--space-5) var(--space-6);
-  color: var(--ink);
-}
-
-a.item:hover {
-  background: var(--canvas-alt);
-  text-decoration: none;
-}
-
-a.item:hover .item__title {
-  color: var(--accent-strong);
-}
-
-a.item:focus-visible {
-  outline-offset: calc(-1 * var(--underline));
-}
-
-.item__num {
-  font-family: var(--font-mono);
-  font-size: var(--text-tiny);
-  color: var(--faint);
-}
-
-.item__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-h3);
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: var(--tracking-tight);
-}
-
-.item__desc {
-  display: block;
-  margin-top: var(--space-1);
-  color: var(--muted);
-}
-
-.item__meta {
-  font-size: var(--text-small);
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-/* A chip in a row keeps its own width rather than filling its grid cell. */
-.item > .chip {
-  justify-self: start;
-}
-
-.item--soon .item__title {
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.item-list--compact .item {
-  align-items: center;
-  padding: var(--space-4) var(--space-6);
-}
-
-.item-list--compact .item__title {
-  font-size: var(--text-body);
-}
-
-@media (max-width: 639px) {
-  .item {
-    grid-template-columns: var(--space-6) 1fr;
-    padding: var(--space-4);
-  }
-
-  .item__meta {
-    grid-column: 2;
-  }
-}
-
 /* ---- Step ---------------------------------------------------------- */
 /* One <details> per step. Up next is open and lifted; the rest are one-line
    summaries that open on click. The browser's own disclosure triangle is
@@ -1169,6 +1029,169 @@ a.item:focus-visible {
   }
 }
 
+/* ---- Hero ---------------------------------------------------------- */
+.hero {
+  padding: var(--space-22) 0 var(--space-18);
+}
+
+.hero h1 {
+  max-width: 20ch;
+  margin-top: var(--space-4);
+  font-size: var(--text-hero);
+  line-height: 1.05;
+  letter-spacing: var(--tracking-tighter);
+}
+
+.hero__promise {
+  max-width: 34ch;
+  margin-top: var(--space-5);
+  font-size: var(--text-xl);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.hero__actions {
+  margin-top: var(--space-8);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.hero__facts {
+  margin-top: var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* The dot follows each item, so a wrapped line ends with "·" instead of
+   starting with one. */
+.hero__facts span:not(:last-child)::after {
+  content: " ·";
+  content: " ·" / "";
+  color: var(--faint);
+}
+
+/* ---- Section ------------------------------------------------------- */
+/* A front-door section: a top border, generous space, a head of eyebrow,
+   heading and one line. */
+.section {
+  padding: var(--space-18) 0;
+  border-top: var(--border) solid var(--line);
+}
+
+.section__head {
+  max-width: var(--width-read);
+  margin-bottom: var(--space-8);
+}
+
+.section__head h2 {
+  margin-top: var(--space-2);
+  font-size: var(--text-2xl);
+}
+
+.section__head p:not(.eyebrow) {
+  margin-top: var(--space-3);
+  color: var(--muted);
+}
+
+.card .ticklist {
+  margin-top: var(--space-4);
+}
+
+/* ---- Method -------------------------------------------------------- */
+/* Learn / Build / Prove it: three columns, each topped by a rule. */
+.method {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+.method__step {
+  padding-top: var(--space-5);
+  border-top: var(--underline) solid var(--text);
+}
+
+.method__step h3 {
+  margin-top: var(--space-1);
+  font-size: var(--text-xl);
+}
+
+.method__step p:not(.meta):not(.method__demo) {
+  margin-top: var(--space-3);
+  color: var(--muted);
+}
+
+.method__demo {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---- Founder note -------------------------------------------------- */
+.founder {
+  max-width: var(--width-read);
+  margin: 0;
+  display: grid;
+  grid-template-columns: var(--avatar-size) 1fr;
+  gap: var(--space-2) var(--space-6);
+}
+
+.founder__avatar {
+  grid-row: span 2;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent), var(--pass));
+}
+
+.founder blockquote {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.55;
+}
+
+.founder figcaption {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* ---- Update log ---------------------------------------------------- */
+.log {
+  max-width: var(--width-read);
+  list-style: none;
+  padding: 0;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: var(--space-5);
+  padding: var(--space-4) 0;
+  border-bottom: var(--border) solid var(--line);
+}
+
+@media (max-width: 819px) {
+  .method {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+
+  .log li {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .hero {
+    padding: var(--space-12) 0 var(--space-10);
+  }
+
+  .section {
+    padding: var(--space-12) 0;
+  }
+}
+
 /* ========================================================================
    5. Pages
    ======================================================================== */
@@ -1190,105 +1213,14 @@ a.item:focus-visible {
 }
 
 /* Home */
-.hero {
-  max-width: var(--width-site);
-  margin: 0 auto;
-  padding: var(--space-24) var(--space-6) var(--space-16);
-  text-align: center;
-}
-
-.hero h1 {
-  font-size: var(--text-hero);
-  line-height: 1.05;
-  letter-spacing: var(--tracking-tighter);
-  text-wrap: balance;
-}
-
-.hero p {
-  max-width: var(--width-read);
-  margin: var(--space-6) auto 0;
-  font-size: var(--text-lead);
-  line-height: 1.55;
-  color: var(--muted);
-}
-
-.hero__actions {
-  margin-top: var(--space-10);
-}
-
-.home-section {
-  max-width: var(--width-site);
-  margin: 0 auto;
-  padding: var(--space-16) var(--space-6);
-}
-
-.how-it-works {
+.two-col {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-10);
-  border-top: var(--border) solid var(--line);
-  padding-top: var(--space-12);
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
 }
 
-.how-it-works h2 {
-  font-size: var(--text-h3);
-  margin-bottom: var(--space-2);
-}
-
-.how-it-works p {
-  color: var(--muted);
-}
-
-.band {
-  background: var(--canvas-alt);
-}
-
-.roadmap {
-  max-width: var(--width-read);
-  margin: 0 auto;
-}
-
-.roadmap > h2 {
-  font-size: var(--text-h1);
-  letter-spacing: var(--tracking-tighter);
-}
-
-.roadmap > p {
-  margin: var(--space-3) 0 var(--space-8);
-  font-size: var(--text-intro);
-  color: var(--muted);
-}
-
-.item__open {
-  font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--accent-strong);
-  white-space: nowrap;
-}
-
-@media (max-width: 639px) {
-  .read {
-    padding: 0 var(--space-4);
-  }
-
-  .hero {
-    padding: var(--space-16) var(--space-4) var(--space-12);
-  }
-
-  .hero h1 {
-    font-size: var(--text-hero-phone);
-  }
-
-  .home-section {
-    padding: var(--space-12) var(--space-4);
-  }
-
-  .how-it-works {
+@media (max-width: 819px) {
+  .two-col {
     grid-template-columns: 1fr;
-    gap: var(--space-8);
-  }
-
-  .roadmap > h2 {
-    font-size: var(--text-h1-phone);
   }
 }

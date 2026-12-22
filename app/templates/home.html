@@ -1,62 +1,144 @@
 {% extends "base.html" %}
-
-{# Copy approved by Ranbir, 2026-12-21. Site copy is his to write or approve. #}
-
+{% from "components/path.html" import stop %}
+{% from "components/updates.html" import update_log %}
+{# Copy approved by Ranbir (heading, promise, Learn/Build/Prove: 2026-12-21;
+   the rest: 2026-12-22, ideas/site-copy-draft.md). Site copy is his to
+   write or approve. Numbers and outcomes come from the curriculum data. #}
 {% block title %}Upskill to AI — From Software Engineer to AI Engineer{% endblock %}
 
 {% block content %}
 {% set first_phase = phases[0] %}
-<section class="hero">
-  <h1>From Software Engineer to AI Engineer.</h1>
-  <p>A free, step-by-step path from your first API call to production AI applications, built one project at a time.</p>
-  <div class="hero__actions">
-    <a href="/curriculum/{{ first_phase.slug }}" class="btn btn--primary btn--lg">Start Phase {{ first_phase.order }}</a>
-  </div>
-</section>
+{% set first_steps = first_phase.topics | map(attribute="steps") | map("length") | sum %}
+<div class="page">
+  {# 1. What is it? #}
+  <section class="hero">
+    <p class="eyebrow">Free · Built in the open</p>
+    <h1>From Software Engineer to AI Engineer.</h1>
+    <p class="hero__promise">A free, step-by-step path from your first API call to production AI applications, built one project at a time.</p>
+    <div class="hero__actions">
+      <a href="/curriculum/{{ first_phase.slug }}" class="btn btn--primary btn--lg">Start Phase {{ first_phase.order }}</a>
+      <a href="#how" class="btn btn--ghost btn--lg">How it works</a>
+    </div>
+    <p class="hero__facts meta">
+      <span>Phase {{ first_phase.order }} open now</span>
+      <span>{{ first_phase.topics | length }} topics · {{ first_steps }} steps</span>
+      <span>{{ first_phase.estimated_minutes | duration }}</span>
+      <span>No sign-up to read</span>
+    </p>
+  </section>
 
-<section class="home-section" aria-label="How it works">
-  <div class="how-it-works">
-    <div>
-      <h2>Learn</h2>
-      <p>Short steps you can finish in one sitting, each linking to a resource that's been checked by hand.</p>
+  {# 2. Is it for me, and what will I be able to do? #}
+  <section class="section" aria-labelledby="for-you-heading">
+    <div class="section__head">
+      <p class="eyebrow">Is this for you?</p>
+      <h2 id="for-you-heading">Built for engineers who already code.</h2>
+      <p>It starts with AI, not with programming. If you're comfortable with the four basics below, you're ready.</p>
     </div>
-    <div>
-      <h2>Build</h2>
-      <p>Each phase ends with a capstone, and together they add up to one application in your own GitHub repo.</p>
+    <div class="two-col">
+      <div class="card">
+        <h3>You'll want to know</h3>
+        {# The prerequisites, from docs/audience.md. #}
+        <ul class="ticklist">
+          <li>Python fundamentals</li>
+          <li>Git and GitHub</li>
+          <li>The command line</li>
+          <li>HTTP, REST and JSON</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>After Phase {{ first_phase.order }}, you can</h3>
+        <ul class="ticklist ticklist--arrow">
+          {% for outcome in first_phase.outcomes %}
+          <li>{{ outcome }}</li>
+          {% endfor %}
+        </ul>
+      </div>
     </div>
-    <div>
-      <h2>Prove it</h2>
-      <p>Your work is the proof. Capstones will be checked automatically, and your certificate will link to them.</p>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section class="band" aria-labelledby="roadmap-heading">
-  <div class="home-section">
-    <div class="roadmap">
-      <h2 id="roadmap-heading">The path</h2>
+  {# 3. How does it work? #}
+  <section class="section" id="how" aria-labelledby="how-heading">
+    <div class="section__head">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-heading">Learn it, build it, prove it.</h2>
+    </div>
+    <div class="method">
+      <div class="method__step">
+        <p class="meta">01</p>
+        <h3>Learn</h3>
+        <p>Short steps you can finish in one sitting, each linking to a resource that's been checked by hand.</p>
+        <p class="method__demo" aria-hidden="true">
+          <span class="status status--soon">WATCH · 13 min</span>
+          <span class="status status--soon">READ</span>
+          <span class="status status--soon">PRACTICE</span>
+        </p>
+      </div>
+      <div class="method__step">
+        <p class="meta">02</p>
+        <h3>Build</h3>
+        <p>Each phase ends with a capstone, and together they add up to one application in your own GitHub repo.</p>
+      </div>
+      <div class="method__step">
+        <p class="meta">03</p>
+        <h3>Prove it</h3>
+        <p>Your work is the proof. Capstones will be checked automatically, and your certificate will link to them.</p>
+        {# An example of how a check's result will look; the checks aren't
+           built yet, so it's decoration rather than a claim. #}
+        <p class="method__demo" aria-hidden="true">
+          <span class="status status--pass">✓ Passed</span>
+          <span class="status status--wait">◷ Checking</span>
+          <span class="status status--fail">✕ Needs changes</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {# 4. The path #}
+  <section class="section" aria-labelledby="path-heading">
+    <div class="section__head">
+      <p class="eyebrow">The path</p>
+      <h2 id="path-heading">Ten phases, one application.</h2>
       <p>Phase 1 is open now. The rest are on the way.</p>
-      <ol class="item-list item-list--compact">
-        {% for phase in phases %}
-        <li>
-          <a class="item" href="/curriculum/{{ phase.slug }}">
-            <span class="item__num">{{ "%02d" | format(phase.order) }}</span>
-            <span class="item__title">{{ phase.name }}</span>
-            <span class="item__meta item__open">Open ›</span>
-          </a>
-        </li>
-        {% endfor %}
-        {% for planned in planned_phases %}
-        <li>
-          <div class="item item--soon">
-            <span class="item__num">{{ "%02d" | format(planned.order) }}</span>
-            <span class="item__title">{{ planned.name }}</span>
-            <span class="item__meta chip">Coming soon</span>
-          </div>
-        </li>
-        {% endfor %}
-      </ol>
     </div>
-  </div>
-</section>
+    <ol class="path" aria-label="Phases">
+      {% for phase in phases %}
+      {{ stop(phase.order, phase.name,
+              href="/curriculum/" ~ phase.slug,
+              description=phase.short_description,
+              state="current" if loop.first else "upcoming",
+              heading=3,
+              side_meta=(phase.topics | length) ~ " topics · " ~ (phase.estimated_minutes | duration),
+              action={"href": "/curriculum/" ~ phase.slug, "text": "Open", "kind": "ghost"} if loop.first else none) }}
+      {% endfor %}
+      {% for planned in planned_phases %}
+      {{ stop(planned.order, planned.name, state="soon", heading=3) }}
+      {% endfor %}
+    </ol>
+  </section>
+
+  {# 5. What does it cost me? (docs/audience.md: no fixed figure) #}
+  <section class="section" aria-label="Cost">
+    <div class="callout">
+      <p><strong>Free, all of it.</strong> The curriculum, progress tracking, the checks and the certificate cost nothing. A few steps call a hosted AI model and need a little API credit from the provider you choose; each of those steps says so.</p>
+    </div>
+  </section>
+
+  {# 6. Who builds it? #}
+  <section class="section" aria-label="Who builds it">
+    <figure class="founder">
+      <span class="founder__avatar" aria-hidden="true"></span>
+      <blockquote>“I'm a backend engineer with 13 years of experience, making the move into AI engineering myself. I built Upskill to AI as the path I wanted: learn by building, and prove each skill with work you can show.”</blockquote>
+      <figcaption>Ranbir · building it in the open on <a href="https://github.com/upskilltoai/upskill-to-ai">GitHub</a></figcaption>
+    </figure>
+  </section>
+
+  {# 7. What's new #}
+  <section class="section" aria-labelledby="new-heading">
+    <div class="section__head">
+      <p class="eyebrow">What's new</p>
+      <h2 id="new-heading">Built in the open.</h2>
+    </div>
+    {{ update_log(3) }}
+  </section>
+</div>
 {% endblock %}
