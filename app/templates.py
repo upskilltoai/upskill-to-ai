@@ -70,15 +70,20 @@ templates.env.filters["duration"] = duration
 HOURS_PER_WEEK = 5
 
 
-def pace(minutes: int) -> str:
-    """How long at a steady pace: "about 5 weeks at 5 h a week".
+def weeks(minutes: int) -> str:
+    """How many weeks at the site's pace: "about 5 weeks".
 
-    Hours alone ("~25 h") don't tell a learner with a job how long a phase
-    takes them; a pace does. Rounded, and never less than one week.
+    Hours alone ("~25 h") don't tell a learner with a job how long something
+    takes them; weeks at a steady pace do. Rounded, never less than one.
     """
-    weeks = max(1, round(minutes / 60 / HOURS_PER_WEEK))
-    unit = "week" if weeks == 1 else "weeks"
-    return f"about {weeks} {unit} at {HOURS_PER_WEEK} h a week"
+    count = max(1, round(minutes / 60 / HOURS_PER_WEEK))
+    return f"about {count} {'week' if count == 1 else 'weeks'}"
 
 
+def pace(minutes: int) -> str:
+    """The weeks with the pace they assume: "about 5 weeks at 5 h a week"."""
+    return f"{weeks(minutes)} at {HOURS_PER_WEEK} h a week"
+
+
+templates.env.filters["weeks"] = weeks
 templates.env.filters["pace"] = pace

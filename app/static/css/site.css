@@ -302,6 +302,13 @@ code {
   color: var(--text);
 }
 
+/* Links that are also in the footer drop out of the header on phones. */
+@media (max-width: 819px) {
+  .site-nav__secondary {
+    display: none;
+  }
+}
+
 /* ---- Logo ---------------------------------------------------------- */
 .logo {
   display: inline-flex;
@@ -1099,6 +1106,11 @@ code {
   margin-top: var(--space-4);
 }
 
+.card__link {
+  margin-top: var(--space-5);
+  font-size: var(--text-sm);
+}
+
 /* ---- Method -------------------------------------------------------- */
 /* Learn / Build / Prove it: three columns, each topped by a rule. */
 .method {
@@ -1170,6 +1182,55 @@ code {
   gap: var(--space-5);
   padding: var(--space-4) 0;
   border-bottom: var(--border) solid var(--line);
+}
+
+/* ---- Prose --------------------------------------------------------- */
+/* Running text pages: Before you start, How it works, later Privacy. */
+.prose {
+  max-width: var(--width-read);
+}
+
+.prose > section {
+  padding: var(--space-8) 0;
+  border-top: var(--border) solid var(--line);
+}
+
+.prose > section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.prose h2 {
+  font-size: var(--text-xl);
+}
+
+.prose p,
+.prose ul {
+  margin-top: var(--space-3);
+  color: var(--muted);
+}
+
+.prose ul {
+  padding-left: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.prose strong,
+.prose em {
+  color: var(--text);
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose .founder {
+  margin-top: var(--space-5);
+}
+
+.prose__end {
+  padding-top: var(--space-4);
 }
 
 @media (max-width: 819px) {

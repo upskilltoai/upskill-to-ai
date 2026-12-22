@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "components/founder.html" import founder_note %}
+{# Copy approved by Ranbir, 2026-12-22 (ideas/site-copy-draft.md §5).
+   Verification and the certificate aren't built yet, so they're in the
+   future tense: switch each to the present when it ships. #}
+{% block title %}How it works - Upskill to AI{% endblock %}
+{% block description %}A free path from your first API call to production AI applications. You learn from resources chosen and checked by hand, build a capstone at the end of every phase, and prove each skill with work you can show.{% endblock %}
+
+{% block content %}
+<div class="read">
+  <header class="page-head">
+    <h1>How it works</h1>
+    <p class="page-head__lead">A free path from your first API call to production AI applications. You learn from resources chosen and checked by hand, build a capstone at the end of every phase, and prove each skill with work you can show.</p>
+  </header>
+
+  <div class="prose">
+    <section aria-labelledby="structure-heading">
+      <h2 id="structure-heading">Phases, topics and steps</h2>
+      <p>The path has ten phases, each a set of skills. A phase is made of topics, and a topic of short steps: a video to watch, something to read, an exercise to do. Each step links to a resource chosen for it, and every link has been checked by hand.</p>
+    </section>
+
+    <section aria-labelledby="capstones-heading">
+      <h2 id="capstones-heading">Capstones</h2>
+      <p>Every phase ends with a capstone: a project that uses what the phase taught. Together, the capstones add up to one application in your own GitHub repo, so by the end you have a project that grew with you.</p>
+    </section>
+
+    <section aria-labelledby="checked-heading">
+      <h2 id="checked-heading">How your work will be checked</h2>
+      <p>Capstones will be checked automatically, against criteria you can read before you start. Depending on the capstone, the check will look at your repository, call the app you've deployed, or grade your write-up against a written checklist, one named criterion at a time. You'll see which criteria passed, and what to fix for the ones that didn't.</p>
+      <p>Your certificate will link to the checked work, so anyone can see what you built.</p>
+    </section>
+
+    <section aria-labelledby="free-heading">
+      <h2 id="free-heading">Always free</h2>
+      <p>Upskill to AI is free to use, certificate included, and stays that way. A certificate you could buy wouldn't prove anything. Running costs will be covered by separate, optional offerings, such as training for teams, never by charging learners.</p>
+    </section>
+
+    <section aria-labelledby="who-heading">
+      <h2 id="who-heading">Who builds it</h2>
+      {{ founder_note() }}
+      <p>Built in the open: the code and the curriculum are on <a href="https://github.com/upskilltoai/upskill-to-ai">GitHub</a>.</p>
+    </section>
+
+    <p class="prose__end"><a class="btn btn--primary btn--lg" href="/curriculum/{{ first_phase.slug }}">Start Phase {{ first_phase.order }} →</a></p>
+  </div>
+</div>
+{% endblock %}

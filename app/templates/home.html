@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "components/path.html" import stop %}
 {% from "components/updates.html" import update_log %}
+{% from "components/founder.html" import founder_note %}
 {# Copy approved by Ranbir (heading, promise, Learn/Build/Prove: 2026-12-21;
    the rest: 2026-12-22, ideas/site-copy-draft.md). Site copy is his to
    write or approve. Numbers and outcomes come from the curriculum data. #}
@@ -17,7 +18,7 @@
     <p class="hero__promise">A free, step-by-step path from your first API call to production AI applications, built one project at a time.</p>
     <div class="hero__actions">
       <a href="/curriculum/{{ first_phase.slug }}" class="btn btn--primary btn--lg">Start Phase {{ first_phase.order }}</a>
-      <a href="#how" class="btn btn--ghost btn--lg">How it works</a>
+      <a href="/how-it-works" class="btn btn--ghost btn--lg">How it works</a>
     </div>
     <p class="hero__facts meta">
       <span>Phase {{ first_phase.order }} open now</span>
@@ -44,6 +45,7 @@
           <li>The command line</li>
           <li>HTTP, REST and JSON</li>
         </ul>
+        <p class="card__link"><a href="/start">Before you start</a></p>
       </div>
       <div class="card">
         <h3>After Phase {{ first_phase.order }}, you can</h3>
@@ -125,11 +127,7 @@
 
   {# 6. Who builds it? #}
   <section class="section" aria-label="Who builds it">
-    <figure class="founder">
-      <span class="founder__avatar" aria-hidden="true"></span>
-      <blockquote>“I'm a backend engineer with 13 years of experience, making the move into AI engineering myself. I built Upskill to AI as the path I wanted: learn by building, and prove each skill with work you can show.”</blockquote>
-      <figcaption>Ranbir · building it in the open on <a href="https://github.com/upskilltoai/upskill-to-ai">GitHub</a></figcaption>
-    </figure>
+    {{ founder_note() }}
   </section>
 
   {# 7. What's new #}

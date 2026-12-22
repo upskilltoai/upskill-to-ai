@@ -42,6 +42,7 @@
         <p class="aside__title">{{ first.name }}</p>
         <p class="meta">Topic 1 · {{ first.steps | length }} steps · {{ first.estimated_minutes | duration }}</p>
         <a class="btn btn--primary" href="/curriculum/{{ phase.slug }}/{{ first.slug }}">Start →</a>
+        {% if phase.order == 1 %}<p class="aside__link"><a href="/start">Before you start</a></p>{% endif %}
       </div>
       <div class="card">
         <h2 class="aside__heading">By the end you can</h2>

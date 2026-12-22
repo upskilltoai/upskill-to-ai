@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{# Copy approved by Ranbir, 2026-12-22 (ideas/site-copy-draft.md §4). The
+   prerequisites and cost follow docs/audience.md; hours come from the data. #}
+{% block title %}Before you start - Upskill to AI{% endblock %}
+{% block description %}Phase 1 assumes a few basics and a little setup. Here's what to check before you begin, and what it will cost you.{% endblock %}
+
+{% block content %}
+<div class="read">
+  <header class="page-head">
+    <h1>Before you start</h1>
+    <p class="page-head__lead">Phase 1 assumes a few basics and a little setup. Here's what to check before you begin, and what it will cost you.</p>
+  </header>
+
+  <div class="prose">
+    <section aria-labelledby="know-heading">
+      <h2 id="know-heading">What you should already know</h2>
+      <p>The curriculum starts with AI, not with programming. Check yourself against these four:</p>
+      <ul>
+        <li><strong>Python fundamentals.</strong> You can write a script with functions, read a file, and install a package.</li>
+        <li><strong>Git and GitHub.</strong> You can clone a repo, commit, and push to your own GitHub account.</li>
+        <li><strong>The command line.</strong> You can move between folders, run a program, and set an environment variable.</li>
+        <li><strong>HTTP, REST and JSON.</strong> You know what a request and a response are, and can read a JSON document.</li>
+      </ul>
+      <p>If one of these is shaky, spend an evening on it first. Everything after builds on them.</p>
+    </section>
+
+    <section aria-labelledby="need-heading">
+      <h2 id="need-heading">What you'll need</h2>
+      <ul>
+        <li>A computer where you can install Python and run a terminal.</li>
+        <li>A GitHub account. Your capstones will live in your own repositories.</li>
+        <li>A code editor you're comfortable with.</li>
+      </ul>
+      <p>You'll set up your environment and get an API key in Phase 1 itself (<em>Your First API Call</em>), so there's nothing else to prepare.</p>
+    </section>
+
+    <section aria-labelledby="cost-heading">
+      <h2 id="cost-heading">What it costs</h2>
+      <p>Nothing, to use the site: the curriculum, progress tracking, and later the checks and the certificate are free. A few steps call a hosted AI model, and those need a little API credit from the provider you choose. Each such step says so, and many steps use free documentation or a model running on your own computer instead.</p>
+    </section>
+
+    <section aria-labelledby="time-heading">
+      <h2 id="time-heading">How long it takes</h2>
+      <p>Phase {{ first_phase.order }} is about {{ (first_phase.estimated_minutes / 60) | round | int }} hours. At 5 hours a week, that's {{ first_phase.estimated_minutes | weeks }}. Steps are short enough to finish in one sitting, so it fits around a job.</p>
+    </section>
+
+    <p class="prose__end"><a class="btn btn--primary btn--lg" href="/curriculum/{{ first_phase.slug }}">Start Phase {{ first_phase.order }} →</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -76,3 +76,19 @@ def home(request: Request):
         "home.html",
         {"phases": curriculum.phases, "planned_phases": curriculum.planned_phases},
     )
+
+
+# Site pages with fixed copy (approved by Ranbir); the numbers they quote
+# (Phase 1's hours, topics) come from the curriculum data.
+@app.get("/start")
+def before_you_start(request: Request):
+    first = request.app.state.curriculum.phases[0]
+    return templates.TemplateResponse(request, "start.html", {"first_phase": first})
+
+
+@app.get("/how-it-works")
+def how_it_works(request: Request):
+    first = request.app.state.curriculum.phases[0]
+    return templates.TemplateResponse(
+        request, "how_it_works.html", {"first_phase": first}
+    )
