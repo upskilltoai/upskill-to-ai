@@ -102,7 +102,9 @@ def test_whats_new_shows_the_three_newest_updates():
     from app.templates import templates
 
     module = templates.env.get_template("components/updates.html").module
-    newest = module.updates[:3]
+    # Jinja sets a template's top-level variables at runtime, so they're read
+    # from the module's namespace rather than as a typed attribute.
+    newest = vars(module)["updates"][:3]
     html = client.get("/").text
     log = html.split('<ul class="log">', 1)[1].split("</ul>", 1)[0]
     assert log.count("<li>") == 3
