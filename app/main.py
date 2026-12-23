@@ -8,9 +8,13 @@ from app.curriculum.loader import load_curriculum
 from app.curriculum.router import router as curriculum_router
 from app.logging import configure_logging
 from app.middleware import SecurityHeadersMiddleware
+from app.monitoring import configure_sentry
 from app.templates import templates
 
 configure_logging()
+# Before the app is created: the Sentry SDK hooks FastAPI's classes as it
+# starts. Does nothing without SENTRY_DSN (local runs, tests).
+configure_sentry()
 
 _is_dev = settings.environment == "development"
 

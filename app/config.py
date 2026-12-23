@@ -29,6 +29,13 @@ class Settings(BaseSettings):
     # Cloud Run service (PUBLIC_BASE_URL), like ENVIRONMENT; it isn't a secret.
     public_base_url: str = "http://localhost:8000"
 
+    # Where error reports go (app/monitoring.py). Unset, nothing is sent: local
+    # runs and the tests stay offline. Production sets SENTRY_DSN on the Cloud
+    # Run service as a plain setting, not a secret: Sentry's docs say a DSN is
+    # safe to be public (it can only submit events, never read them). It's
+    # still kept out of the public repo, so strangers can't send junk events.
+    sentry_dsn: str | None = None
+
     @field_validator("public_base_url")
     @classmethod
     def _without_trailing_slash(cls, value: str) -> str:
