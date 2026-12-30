@@ -1,5 +1,6 @@
 """Signing in with GitHub: the real Authlib, talking to a fake GitHub."""
 
+import uuid
 from collections.abc import Callable
 from urllib.parse import parse_qs, urlsplit
 
@@ -9,7 +10,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from app.auth.github import create_github_client
+from app.auth.github import GitHubProfile, create_github_client
+from app.auth.models import User
 from app.auth.router import add_sign_in
 from app.config import Settings
 
@@ -43,7 +45,13 @@ def github() -> FakeGitHub:
 
 
 @pytest.fixture
-def client(github: FakeGitHub) -> TestClient:
+def client(github: FakeGitHub, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    # These tests are about GitHub, and run without a database. Saving the
+    # learner is tested for real in test_save_user.py.
+    async def save_nothing(session: object, profile: GitHubProfile) -> User:
+        return User(id=uuid.uuid4(), github_id=profile.id)
+
+    monkeypatch.setattr("app.auth.router.save_user", save_nothing)
     settings = Settings.model_construct(
         environment="development",
         github_client_id="an-id",

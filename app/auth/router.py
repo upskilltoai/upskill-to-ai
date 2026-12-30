@@ -3,20 +3,26 @@
     /auth/login     sends the browser to GitHub
     /auth/callback  where GitHub sends it back
 
-The questions our server asks GitHub in between are in `app/auth/github.py`.
+The questions our server asks GitHub in between are in `app/auth/github.py`; saving
+the learner is in `app/auth/service.py`.
 """
 
 from __future__ import annotations
 
+from typing import Annotated
+
 import sentry_sdk
 import structlog
 from authlib.integrations.starlette_client import OAuthError
-from fastapi import APIRouter, FastAPI, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.responses import RedirectResponse
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.github import GitHubUnavailable, create_github_client, fetch_profile
+from app.auth.service import save_user
 from app.auth.session import add_sessions
 from app.config import Settings
+from app.db import get_session
 from app.templates import public_url, templates
 
 log = structlog.get_logger()
@@ -51,7 +57,9 @@ async def login(request: Request) -> Response:
 
 
 @router.get("/callback")
-async def callback(request: Request) -> Response:
+async def callback(
+    request: Request, session: Annotated[AsyncSession, Depends(get_session)]
+) -> Response:
     # GitHub reports a refusal in the address instead of sending a code.
     if refusal := request.query_params.get("error"):
         if refusal == "access_denied":
@@ -60,7 +68,7 @@ async def callback(request: Request) -> Response:
         return _failed(request, "unavailable", status_code=503)
 
     try:
-        await fetch_profile(request.app.state.github, request)
+        profile = await fetch_profile(request.app.state.github, request)
     except OAuthError as error:
         # An old link, a second tab, or a forgery.
         log.warning("sign_in_link_refused", reason=error.error)
@@ -73,9 +81,13 @@ async def callback(request: Request) -> Response:
         sentry_sdk.capture_exception(error)
         return _failed(request, "unavailable", status_code=503)
 
-    # The next plan item saves this profile and puts the learner in the
-    # session. Until then a successful sign-in is only visible in the log.
-    log.info("sign_in_confirmed_by_github")
+    user = await save_user(session, profile)
+    # Emptied first, so nothing from before the sign-in carries over. Only our
+    # own id goes in: the cookie is readable, and a name kept here would go
+    # stale. (`session` is the database, `request.session` the cookie.)
+    request.session.clear()
+    request.session["user_id"] = str(user.id)
+    log.info("signed_in")
     # 303: the browser moves to a clean address, leaving ?code= behind.
     return RedirectResponse(public_url("/"), status_code=303)
 

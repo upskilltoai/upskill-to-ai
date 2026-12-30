@@ -58,7 +58,10 @@ class Base(DeclarativeBase):
 # lazily, on first use. Importing this module therefore stays cheap and does
 # not require Postgres to be running, which matters because `app.main`
 # imports the whole app graph at startup.
-engine = create_async_engine(settings.database_url)
+#
+# `hide_parameters`: a database error normally lists the values that were sent,
+# which would put a learner's details in the logs and in Sentry.
+engine = create_async_engine(settings.database_url, hide_parameters=True)
 
 # `expire_on_commit=False` matters specifically for async. The default marks
 # every loaded attribute stale after a commit, so the next attribute read
