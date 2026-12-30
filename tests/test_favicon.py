@@ -1,7 +1,9 @@
 """The favicon: an SVG for most browsers, /favicon.ico for the rest."""
 
+import re
 import struct
 import xml.dom.minidom
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -34,6 +36,16 @@ def test_the_svg_is_valid_xml():
     # Our own committed file, not outside input, so the untrusted-XML rule
     # doesn't apply.
     xml.dom.minidom.parse("app/static/img/favicon.svg")  # noqa: S318
+
+
+def test_the_icon_uses_the_sites_accent_colour():
+    # An SVG icon can't read the stylesheet's tokens, so its colour is a copy;
+    # it once kept the old accent after a redesign. If this fails, change the
+    # SVG's fill, then run `make favicon`.
+    css = Path("app/static/css/site.css").read_text()
+    accent = re.search(r"--accent: light-dark\((#[0-9a-f]{6}),", css)
+    assert accent, "no --accent token in site.css"
+    assert f'fill="{accent[1]}"' in Path("app/static/img/favicon.svg").read_text()
 
 
 def test_png_to_ico_wraps_the_png_unchanged():
