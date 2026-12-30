@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.config import Settings
+from app.config import DEVELOPMENT_SESSION_SECRET, Settings
 
 
 @pytest.fixture(autouse=True)
@@ -16,6 +16,7 @@ def clean_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     monkeypatch.delenv("PUBLIC_BASE_URL", raising=False)
     monkeypatch.delenv("GITHUB_CLIENT_ID", raising=False)
     monkeypatch.delenv("GITHUB_CLIENT_SECRET", raising=False)
+    monkeypatch.delenv("SESSION_SECRET", raising=False)
     monkeypatch.chdir(tmp_path)
 
 
@@ -117,3 +118,42 @@ def test_a_settings_error_never_prints_the_values(monkeypatch):
     with pytest.raises(ValidationError) as error:
         Settings()
     assert "hunter2" not in str(error.value)
+
+
+def _production(monkeypatch, *, sign_in: bool) -> None:
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("DATABASE_URL", PRODUCTION_DB)
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://upskilltoai.ca")
+    if sign_in:
+        monkeypatch.setenv("GITHUB_CLIENT_ID", "an-id")
+        monkeypatch.setenv("GITHUB_CLIENT_SECRET", "hunter2")
+
+
+def test_production_without_sign_in_needs_no_session_secret(monkeypatch):
+    _production(monkeypatch, sign_in=False)
+    assert not Settings().sign_in_enabled
+
+
+@pytest.mark.parametrize("secret", [None, DEVELOPMENT_SESSION_SECRET])
+def test_production_sign_in_refuses_the_public_development_key(monkeypatch, secret):
+    _production(monkeypatch, sign_in=True)
+    if secret is not None:
+        monkeypatch.setenv("SESSION_SECRET", secret)
+    with pytest.raises(ValidationError, match="SESSION_SECRET must be set"):
+        Settings()
+
+
+@pytest.mark.parametrize("secret", ["", "too-short"])
+def test_a_short_session_secret_is_refused(monkeypatch, secret):
+    _production(monkeypatch, sign_in=True)
+    monkeypatch.setenv("SESSION_SECRET", secret)
+    with pytest.raises(ValidationError, match="at least 32 characters"):
+        Settings()
+
+
+def test_production_sign_in_starts_with_its_own_key(monkeypatch):
+    _production(monkeypatch, sign_in=True)
+    monkeypatch.setenv("SESSION_SECRET", "k" * 48)
+    settings = Settings()
+    assert settings.sign_in_enabled
+    assert "k" * 48 not in f"{settings!r}"

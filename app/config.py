@@ -1,6 +1,10 @@
 from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Signs session cookies in local development, so a fresh clone needs no setup.
+# Public, so anyone could forge a cookie with it: refused outside development.
+DEVELOPMENT_SESSION_SECRET = "development-only-session-secret-not-for-production"  # noqa: S105
+
 
 class Settings(BaseSettings):
     # hide_input_in_errors: when a check below fails, Pydantic's error normally
@@ -50,6 +54,15 @@ class Settings(BaseSettings):
     github_client_id: str | None = None
     github_client_secret: SecretStr | None = None
 
+    # Signs the session cookie (app/auth/session.py). Whoever has it can be
+    # signed in as any learner. Production's lives in Secret Manager.
+    session_secret: SecretStr = SecretStr(DEVELOPMENT_SESSION_SECRET)
+
+    @property
+    def sign_in_enabled(self) -> bool:
+        # Sign-in is off where the GitHub app isn't configured.
+        return bool(self.github_client_id and self.github_client_secret)
+
     @field_validator("public_base_url")
     @classmethod
     def _without_trailing_slash(cls, value: str) -> str:
@@ -65,6 +78,23 @@ class Settings(BaseSettings):
             raise ValueError(
                 "GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET must be set together: "
                 "only one of them has a value."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _session_secret_is_safe_where_sign_in_is_on(self) -> Settings:
+        # Only where sign-in is on: without it no session exists to protect.
+        if not self.sign_in_enabled:
+            return self
+        secret = self.session_secret.get_secret_value()
+        # A short key can be guessed by trying keys against one cookie, offline.
+        if len(secret) < 32:
+            raise ValueError("SESSION_SECRET must be at least 32 characters.")
+        # Compares the value, so copying the development key is refused too.
+        if self.environment != "development" and secret == DEVELOPMENT_SESSION_SECRET:
+            raise ValueError(
+                f"SESSION_SECRET must be set to its own key when ENVIRONMENT={self.environment!r} "
+                "and GitHub sign-in is configured."
             )
         return self
 

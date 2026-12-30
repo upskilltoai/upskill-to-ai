@@ -14,11 +14,13 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "alembic>=1.14",
     "sentry-sdk>=3.1.0",
+    "authlib>=1.10.0",
+    "httpx2>=2.18.4",
+    "itsdangerous>=2.2.0",
 ]
 
 [dependency-groups]
 dev = [
-    "httpx>=0.28.1",
     "pip-audit>=2.10.1",
     "pre-commit>=4.6.2",
     "pyright>=1.1.414",
