@@ -16,11 +16,15 @@ from starlette.responses import Response
 from app.config import settings
 
 # Content-Security-Policy: what the browser is allowed to load, and from where.
-# Everything currently comes from this origin (the one stylesheet), so 'self'
-# alone is enough. Revisit when a CDN, embedded video, or Alpine.js arrives —
+# Everything comes from this origin except one script: Cloudflare Web Analytics
+# (visit counts, no cookies), which Cloudflare adds to pages on their way
+# through. It's the host, not one file, because the file's path is Cloudflare's
+# to change. Its results go to this site's own /cdn-cgi/rum, which 'self'
+# covers, so connect-src needs no entry. Revisit when a CDN, embedded video, or Alpine.js arrives —
 # Alpine's standard build needs 'unsafe-eval' unless its CSP build is used.
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
+    "script-src 'self' https://static.cloudflareinsights.com; "
     "img-src 'self' data:; "
     "object-src 'none'; "
     "base-uri 'self'; "

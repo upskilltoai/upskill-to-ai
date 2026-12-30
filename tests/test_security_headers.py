@@ -50,3 +50,11 @@ def test_no_noindex_through_the_public_domain():
     # stay indexable.
     response = client.get("/", headers={"X-Forwarded-Host": "upskilltoai.ca"})
     assert "x-robots-tag" not in response.headers
+
+
+def test_the_only_outside_script_allowed_is_cloudflare_web_analytics():
+    policy = client.get("/").headers["content-security-policy"]
+    directives = dict(part.strip().split(" ", 1) for part in policy.split(";"))
+    # Exact, so allowing another host, or 'unsafe-inline', is a deliberate act.
+    assert directives["script-src"] == "'self' https://static.cloudflareinsights.com"
+    assert directives["default-src"] == "'self'"
