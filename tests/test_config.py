@@ -14,6 +14,8 @@ def clean_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     monkeypatch.delenv("ENVIRONMENT", raising=False)
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.delenv("PUBLIC_BASE_URL", raising=False)
+    monkeypatch.delenv("GITHUB_CLIENT_ID", raising=False)
+    monkeypatch.delenv("GITHUB_CLIENT_SECRET", raising=False)
     monkeypatch.chdir(tmp_path)
 
 
@@ -74,3 +76,44 @@ def test_production_refuses_an_http_public_base_url(monkeypatch):
 def test_a_trailing_slash_is_removed(monkeypatch):
     monkeypatch.setenv("PUBLIC_BASE_URL", "https://upskilltoai.ca/")
     assert Settings().public_base_url == "https://upskilltoai.ca"
+
+
+def test_github_sign_in_is_optional():
+    # A fresh clone, and the tests, run without a GitHub app.
+    settings = Settings()
+    assert settings.github_client_id is None
+    assert settings.github_client_secret is None
+
+
+def test_the_github_secret_is_readable_only_on_purpose(monkeypatch):
+    monkeypatch.setenv("GITHUB_CLIENT_ID", "an-id")
+    monkeypatch.setenv("GITHUB_CLIENT_SECRET", "hunter2")
+    settings = Settings()
+    assert "hunter2" not in f"{settings!r} {settings} {settings.model_dump_json()}"
+    assert settings.github_client_secret is not None
+    assert settings.github_client_secret.get_secret_value() == "hunter2"
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        {"GITHUB_CLIENT_ID": "an-id"},
+        {"GITHUB_CLIENT_SECRET": "hunter2"},
+        {"GITHUB_CLIENT_ID": "an-id", "GITHUB_CLIENT_SECRET": ""},
+    ],
+)
+def test_half_a_github_app_refuses_to_start(monkeypatch, given):
+    for name, value in given.items():
+        monkeypatch.setenv(name, value)
+    with pytest.raises(ValidationError, match="must be set together"):
+        Settings()
+
+
+def test_a_settings_error_never_prints_the_values(monkeypatch):
+    # Pydantic's default error includes its input. PUBLIC_BASE_URL is missing
+    # here, so this fails to start with the other settings already read.
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://app:hunter2@h/db")
+    with pytest.raises(ValidationError) as error:
+        Settings()
+    assert "hunter2" not in str(error.value)

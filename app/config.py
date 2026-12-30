@@ -1,9 +1,14 @@
-from pydantic import field_validator, model_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # hide_input_in_errors: when a check below fails, Pydantic's error normally
+    # prints the values it was given, which would put the database password or
+    # the GitHub secret in the startup log.
+    model_config = SettingsConfigDict(
+        env_file=".env", extra="ignore", hide_input_in_errors=True
+    )
 
     environment: str = "development"
 
@@ -36,12 +41,32 @@ class Settings(BaseSettings):
     # still kept out of the public repo, so strangers can't send junk events.
     sentry_dsn: str | None = None
 
+    # Sign in with GitHub: the OAuth app's id and secret. Two apps, one for
+    # local development and one for production, so a laptop never holds the
+    # production secret. The id is public (it's in the sign-in link). The secret
+    # is a SecretStr: printing or logging it shows "**********", and only
+    # .get_secret_value() returns it. Real values live in the gitignored .env
+    # locally, and in Secret Manager in production.
+    github_client_id: str | None = None
+    github_client_secret: SecretStr | None = None
+
     @field_validator("public_base_url")
     @classmethod
     def _without_trailing_slash(cls, value: str) -> str:
         # Paths are appended as "/curriculum", so "https://x.ca/" and
         # "https://x.ca" must end up the same.
         return value.rstrip("/")
+
+    @model_validator(mode="after")
+    def _github_id_and_secret_come_together(self) -> Settings:
+        # One without the other is always a mistake, and would otherwise show
+        # up only when someone tries to sign in. An empty value counts as unset.
+        if bool(self.github_client_id) != bool(self.github_client_secret):
+            raise ValueError(
+                "GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET must be set together: "
+                "only one of them has a value."
+            )
+        return self
 
     @model_validator(mode="after")
     def _database_url_is_explicit_outside_development(self) -> Settings:
