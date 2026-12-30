@@ -3,7 +3,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.auth.session import add_sessions
+from app.auth.router import add_sign_in
 from app.config import settings
 from app.curriculum.loader import load_curriculum
 from app.curriculum.router import router as curriculum_router
@@ -35,7 +35,7 @@ app = FastAPI(
 # missing/malformed curriculum.json still fails loudly at startup.
 app.state.curriculum = load_curriculum()
 
-add_sessions(app, settings)
+add_sign_in(app, settings)
 app.add_middleware(SecurityHeadersMiddleware)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 app.include_router(curriculum_router)

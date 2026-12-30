@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{# `reason` is set by app/auth/router.py: cancelled, expired or unavailable. #}
+{% set heading = {
+  "cancelled": "Sign-in cancelled",
+  "expired": "That sign-in link has expired",
+  "unavailable": "GitHub sign-in isn't working right now",
+}[reason] %}
+
+{% block title %}{{ heading }} - Upskill to AI{% endblock %}
+{# Not a page to share or index: no official address. #}
+{% block page_address %}{% endblock %}
+
+{% block content %}
+<div class="read">
+  <header class="page-head">
+    <h1>{{ heading }}</h1>
+    <p class="page-head__lead">
+      {%- if reason == "cancelled" -%}
+      You didn't finish signing in with GitHub, so nothing was shared with us.
+      {%- elif reason == "expired" -%}
+      This happens if you wait too long, or start signing in twice. Please try again.
+      {%- else -%}
+      We couldn't confirm your account with GitHub. Please try again in a few minutes.
+      {%- endif -%}
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="/auth/login">Sign in with GitHub</a>
+      <a class="btn btn--ghost" href="/">Back to home page</a>
+    </div>
+  </header>
+</div>
+{% endblock %}
