@@ -15,6 +15,7 @@ from sentry_sdk.envelope import Envelope
 from sentry_sdk.transport import Transport
 
 from app.config import settings
+from app.main import crashed
 from app.monitoring import configure_sentry
 
 FAKE_DSN = "https://public@o0.ingest.us.sentry.io/0"
@@ -41,8 +42,8 @@ def captured() -> Iterator[Capture]:
     try:
         yield transport
     finally:
-        # Back to a client that records nothing, for every later test.
-        sentry_sdk.init()
+        # No client at all, as before, so no later test depends on the order.
+        sentry_sdk.get_global_scope().set_client(None)
 
 
 def test_without_a_dsn_nothing_starts(monkeypatch):
@@ -97,3 +98,20 @@ def test_a_crash_report_carries_the_error_but_no_personal_data(captured):
     # And nothing personal or secret came with it.
     for what, value in secrets.items():
         assert value not in sent, f"the {what} reached the report"
+
+
+def test_a_crash_is_reported_once_although_the_visitor_gets_a_page(captured):
+    app = FastAPI()
+    app.add_exception_handler(Exception, crashed)
+
+    @app.get("/boom")
+    def boom() -> None:
+        raise RuntimeError("boom behind the page")
+
+    response = TestClient(app, raise_server_exceptions=False).get("/boom")
+    sentry_sdk.flush()
+    assert "Something went wrong on our side" in response.text
+    # Errors only: Sentry also sends a count of good and failed requests.
+    errors = [e for e in captured.envelopes if e.get_event()]
+    assert len(errors) == 1
+    assert "boom behind the page" in captured.sent()

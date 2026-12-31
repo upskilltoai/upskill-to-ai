@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{# The database may be what failed: nothing here, or in base.html, may need it. #}
+
+{% block title %}Something went wrong - Upskill to AI{% endblock %}
+{# Not a page to share or index: no official address. #}
+{% block page_address %}{% endblock %}
+
+{% block content %}
+<div class="read">
+  <header class="page-head">
+    <h1>Something went wrong on our side</h1>
+    <p class="page-head__lead">It isn't anything you did. Please try again in a few minutes.</p>
+    <div class="hero__actions">
+      <a class="btn btn--ghost" href="/">Back to home page</a>
+    </div>
+  </header>
+</div>
+{% endblock %}

@@ -10,7 +10,7 @@ from app.csrf import CsrfRefused, check_csrf
 from app.curriculum.loader import load_curriculum
 from app.curriculum.router import router as curriculum_router
 from app.logging import configure_logging
-from app.middleware import SecurityHeadersMiddleware
+from app.middleware import SecurityHeadersMiddleware, add_security_headers
 from app.monitoring import configure_sentry
 from app.templates import templates
 
@@ -64,6 +64,17 @@ def not_found(request: Request, exc: StarletteHTTPException) -> Response:
 @app.exception_handler(CsrfRefused)
 def csrf_refused(request: Request, exc: CsrfRefused) -> Response:
     return templates.TemplateResponse(request, "csrf_refused.html", status_code=403)
+
+
+# Any error nothing else handled. The learner sees a page; the error itself still
+# goes on to the server log and Sentry, because Starlette raises it again after
+# sending this. `exc` stays off the page: it can hold details of our insides.
+@app.exception_handler(Exception)
+def crashed(request: Request, exc: Exception) -> Response:
+    response = templates.TemplateResponse(request, "crashed.html", status_code=500)
+    # Answered outside every middleware, so nothing else adds these.
+    add_security_headers(request, response)
+    return response
 
 
 # Browsers ask for /favicon.ico on their own, whatever the page links, so it's
