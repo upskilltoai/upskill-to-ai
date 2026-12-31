@@ -12,6 +12,7 @@ from pathlib import Path
 from fastapi.templating import Jinja2Templates
 
 from app.config import settings
+from app.csrf import csrf_token
 
 templates = Jinja2Templates(directory="app/templates")
 
@@ -50,6 +51,7 @@ def public_url(path: str) -> str:
 
 
 templates.env.globals["public_url"] = public_url
+templates.env.globals["csrf_token"] = csrf_token
 
 
 def duration(minutes: int) -> str:

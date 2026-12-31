@@ -1,10 +1,11 @@
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.auth.router import add_sign_in
 from app.config import settings
+from app.csrf import CsrfRefused, check_csrf
 from app.curriculum.loader import load_curriculum
 from app.curriculum.router import router as curriculum_router
 from app.logging import configure_logging
@@ -26,6 +27,8 @@ app = FastAPI(
     docs_url="/docs" if _is_dev else None,
     redoc_url="/redoc" if _is_dev else None,
     openapi_url="/openapi.json" if _is_dev else None,
+    # Runs before every route, so none can forget it.
+    dependencies=[Depends(check_csrf)],
 )
 
 # On `app.state`, not a bare module-level variable: route handlers reach it
@@ -54,6 +57,11 @@ app.include_router(curriculum_router)
 @app.exception_handler(404)
 def not_found(request: Request, exc: StarletteHTTPException) -> Response:
     return templates.TemplateResponse(request, "404.html", status_code=404)
+
+
+@app.exception_handler(CsrfRefused)
+def csrf_refused(request: Request, exc: CsrfRefused) -> Response:
+    return templates.TemplateResponse(request, "csrf_refused.html", status_code=403)
 
 
 # Browsers ask for /favicon.ico on their own, whatever the page links, so it's

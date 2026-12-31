@@ -1,7 +1,8 @@
-"""Sign in with GitHub: the two addresses the browser visits.
+"""Signing in with GitHub, and signing out.
 
     /auth/login     sends the browser to GitHub
     /auth/callback  where GitHub sends it back
+    /auth/logout    forgets the learner (a POST, from the "Sign out" button)
 
 The questions our server asks GitHub in between are in `app/auth/github.py`; saving
 the learner is in `app/auth/service.py`.
@@ -22,6 +23,7 @@ from app.auth.github import GitHubUnavailable, create_github_client, fetch_profi
 from app.auth.service import save_user
 from app.auth.session import add_sessions
 from app.config import Settings
+from app.csrf import new_csrf_token
 from app.db import get_session
 from app.templates import public_url, templates
 
@@ -83,12 +85,24 @@ async def callback(
 
     user = await save_user(session, profile)
     # Emptied first, so nothing from before the sign-in carries over. Only our
-    # own id goes in: the cookie is readable, and a name kept here would go
-    # stale. (`session` is the database, `request.session` the cookie.)
+    # own id and the CSRF token go in: the cookie is readable by its owner, and
+    # a name kept here would go stale. (`session` is the database, `request.session` the cookie.)
     request.session.clear()
     request.session["user_id"] = str(user.id)
+    request.session["csrf_token"] = new_csrf_token()
     log.info("signed_in")
     # 303: the browser moves to a clean address, leaving ?code= behind.
+    return RedirectResponse(public_url("/"), status_code=303)
+
+
+# A POST, never a GET link: an image on another site could load a GET address
+# and sign the learner out. `check_csrf` covers it, as it does every POST.
+@router.post("/logout")
+def logout(request: Request) -> Response:
+    # An empty session makes Starlette delete the cookie in this browser.
+    request.session.clear()
+    log.info("signed_out")
+    # 303 makes the browser follow with a GET.
     return RedirectResponse(public_url("/"), status_code=303)
 
 

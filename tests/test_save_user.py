@@ -101,8 +101,10 @@ async def test_the_callback_saves_and_remembers_the_learner(db_session):
 
     user = await db_session.scalar(select(User))
     assert user is not None
-    # Our id and nothing else: no token, no leftovers of the exchange.
-    assert session == {"user_id": str(user.id)}
+    # Nothing else: no GitHub token, no leftovers of the exchange.
+    assert set(session) == {"user_id", "csrf_token"}
+    assert session["user_id"] == str(user.id)
+    assert len(session["csrf_token"]) >= 32
 
 
 async def test_a_database_error_never_prints_the_learner(db_session):
