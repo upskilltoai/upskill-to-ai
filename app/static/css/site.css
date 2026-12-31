@@ -374,6 +374,33 @@ code {
   overflow-wrap: anywhere; /* a 39-letter username on a phone */
 }
 
+.account__delete {
+  display: inline-block;
+  margin-top: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.account__delete:hover {
+  color: var(--text);
+}
+
+/* What signing in stores, next to the button. On phones it's in the footer. */
+.sign-in__privacy {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.sign-in__privacy:hover {
+  color: var(--text);
+}
+
+@media (max-width: 819px) {
+  .sign-in__privacy {
+    display: none;
+  }
+}
+
 /* ---- Theme switch -------------------------------------------------- */
 /* Auto -> Light -> Dark. The mark is decoration (empty alt text); the word
    says the choice. */
@@ -1298,7 +1325,7 @@ code {
 }
 
 /* ---- Prose --------------------------------------------------------- */
-/* Running text pages: Before you start, How it works, later Privacy. */
+/* Running text pages: Before you start, How it works, Privacy. */
 .prose {
   max-width: var(--width-read);
 }

@@ -1,8 +1,10 @@
-"""Saving the learner GitHub has just confirmed."""
+"""Saving the learner GitHub has just confirmed, and deleting them."""
 
 from __future__ import annotations
 
-from sqlalchemy import func
+import uuid
+
+from sqlalchemy import delete, func
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,3 +38,16 @@ async def save_user(session: AsyncSession, profile: GitHubProfile) -> User:
     # Both outcomes return the row, so None would be a bug here.
     assert user is not None  # noqa: S101
     return user
+
+
+async def delete_user(session: AsyncSession, user_id: uuid.UUID) -> None:
+    """Delete the learner and everything that belongs to them.
+
+    Every table holding a learner's data points at `users` with ON DELETE
+    CASCADE, so Postgres removes those rows itself. A new table must do the
+    same, or the promise on the privacy page breaks.
+
+    Already gone (the button pressed in two tabs) counts as done.
+    """
+    await session.execute(delete(User).where(User.id == user_id))
+    await session.commit()

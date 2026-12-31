@@ -72,8 +72,10 @@
           <input type="hidden" name="csrf_token" value="{{ token }}" />
           <button type="submit" class="btn btn--ghost btn--sm">Sign out</button>
         </form>
+        <a class="account__delete" href="/auth/delete-account">Delete my account</a>
       </div>
       {% else %}
+      <a href="/privacy" class="sign-in__privacy">Privacy</a>
       <a href="/auth/login" class="btn btn--ghost btn--sm"><span>Sign in<span class="sign-in__with"> with GitHub</span></span></a>
       {% endif %}
       {% endif %}
@@ -90,6 +92,7 @@
       <span>Free for everyone</span>
       <a href="https://github.com/upskilltoai/upskill-to-ai">Built in the open</a>
       <a href="/how-it-works">How it works</a>
+      <a href="/privacy">Privacy</a>
     </div>
   </footer>
 </body>

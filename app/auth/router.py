@@ -1,11 +1,13 @@
-"""Signing in with GitHub, and signing out.
+"""Signing in with GitHub, signing out, and deleting the account.
 
-    /auth/login     sends the browser to GitHub
-    /auth/callback  where GitHub sends it back
-    /auth/logout    forgets the learner (a POST, from the "Sign out" button)
+    /auth/login            sends the browser to GitHub
+    /auth/callback         where GitHub sends it back
+    /auth/logout           forgets the learner (a POST, from the "Sign out" button)
+    /auth/delete-account   asks first (GET), then deletes (POST)
+    /auth/account-deleted  says it's done
 
 The questions our server asks GitHub in between are in `app/auth/github.py`; saving
-the learner is in `app/auth/service.py`.
+and deleting the learner is in `app/auth/service.py`.
 """
 
 from __future__ import annotations
@@ -19,8 +21,9 @@ from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.current_user import CurrentUser, RequiredUser
 from app.auth.github import GitHubUnavailable, create_github_client, fetch_profile
-from app.auth.service import save_user
+from app.auth.service import delete_user, save_user
 from app.auth.session import add_sessions
 from app.config import Settings
 from app.csrf import new_csrf_token
@@ -104,6 +107,35 @@ def logout(request: Request) -> Response:
     log.info("signed_out")
     # 303 makes the browser follow with a GET.
     return RedirectResponse(public_url("/"), status_code=303)
+
+
+# Opening the page changes nothing. A visitor is sent home (`RequiredUser`).
+@router.get("/delete-account")
+def confirm_delete_account(request: Request, user: RequiredUser) -> Response:
+    return templates.TemplateResponse(request, "delete_account.html", {"user": user})
+
+
+@router.post("/delete-account")
+async def delete_account(
+    request: Request,
+    user: RequiredUser,
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> Response:
+    await delete_user(session, user.id)
+    # Only after the delete has worked. The learner's other devices are signed
+    # out by `get_current_user`, which no longer finds them.
+    request.session.clear()
+    log.info("account_deleted")
+    # A redirect, so refreshing the last page doesn't send the form again.
+    return RedirectResponse(public_url("/auth/account-deleted"), status_code=303)
+
+
+@router.get("/account-deleted")
+def account_deleted(request: Request, user: CurrentUser) -> Response:
+    # Anyone can open this address; it would be untrue for a signed-in learner.
+    if user is not None:
+        return RedirectResponse(public_url("/"), status_code=303)
+    return templates.TemplateResponse(request, "account_deleted.html")
 
 
 def _failed(request: Request, reason: str, *, status_code: int) -> Response:

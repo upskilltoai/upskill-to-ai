@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Delete my account - Upskill to AI{% endblock %}
+{# Not a page to share or index: no official address. #}
+{% block page_address %}{% endblock %}
+
+{% block content %}
+<div class="read">
+  <header class="page-head">
+    <h1>Delete your account?</h1>
+    <p class="page-head__lead">This deletes everything we store about {{ user.login }} and signs you out on every device. It can't be undone. Your GitHub account isn't affected.</p>
+    <form class="hero__actions" method="post" action="/auth/delete-account">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}" />
+      <a class="btn btn--primary" href="/">Keep my account</a>
+      <button type="submit" class="btn btn--ghost">Delete my account</button>
+    </form>
+  </header>
+</div>
+{% endblock %}

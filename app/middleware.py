@@ -29,6 +29,9 @@ CONTENT_SECURITY_POLICY = (
     "img-src 'self' data: https://avatars.githubusercontent.com; "
     "object-src 'none'; "
     "base-uri 'self'; "
+    # Forms submit only to this site. Browsers may apply this to where a form's
+    # redirect leads too, so "Sign in", which goes to GitHub, stays a link.
+    "form-action 'self'; "
     "frame-ancestors 'none'"
 )
 
@@ -51,6 +54,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Content-Type-Options"] = "nosniff"
         # Belt-and-braces with frame-ancestors above, for older browsers.
         response.headers["X-Frame-Options"] = "DENY"
+        # Browser features the site never uses, off for it and anything in it.
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
+        # A site that opens ours in a popup gets no handle on our window. Safe
+        # for sign-in, which uses full-page redirects and no popup.
+        response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
         # Send the full URL as referrer only within this site.
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
 

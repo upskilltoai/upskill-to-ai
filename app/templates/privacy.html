@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{# Copy approved by Ranbir, 2026-12-31. It must stay true: whoever changes what
+   the site stores, logs or sends to a provider changes this page and its date.
+   Known to be coming: completed steps and nightly backups (Stage E), which
+   also end the "6 hours". #}
+{% block title %}Privacy - Upskill to AI{% endblock %}
+{% block description %}What Upskill to AI stores when you sign in, why, where and for how long, and how to delete it.{% endblock %}
+
+{% block content %}
+<div class="read">
+  <header class="page-head">
+    <h1>Privacy</h1>
+    <p class="page-head__lead">You can read everything here without an account. If you sign in, we store as little as we can. This page says what, why and for how long.</p>
+  </header>
+
+  <div class="prose">
+    <section aria-labelledby="stored-heading">
+      <h2 id="stored-heading">What we store when you sign in</h2>
+      <p>You sign in with GitHub, and we ask only for your public profile. We store:</p>
+      <ul>
+        <li><strong>Your GitHub ID number</strong>, so we recognise you even if you change your username</li>
+        <li><strong>Your username and the address of your picture</strong>, to show you're signed in</li>
+        <li><strong>When you first signed in, and when your details were last updated</strong></li>
+      </ul>
+      <p>We don't ask for your email address, and we get no access to your private repositories. We never see your GitHub password.</p>
+    </section>
+
+    <section aria-labelledby="cookies-heading">
+      <h2 id="cookies-heading">Cookies</h2>
+      <p>If you sign in, one cookie keeps you signed in for 14 days, or until you sign out. We use no advertising or tracking cookies. If you choose a light or dark theme, that choice stays in your browser.</p>
+    </section>
+
+    <section aria-labelledby="visits-heading">
+      <h2 id="visits-heading">Visits, logs and errors</h2>
+      <ul>
+        <li><strong>Visits:</strong> Cloudflare Web Analytics counts visits and page views, without cookies.</li>
+        <li><strong>Server logs:</strong> our hosting keeps a record of each request, such as the page, the time, the browser and an IP address. We use it to fix problems and keep the site safe. Logs are deleted after 30 days.</li>
+        <li><strong>Errors:</strong> when something breaks, a report goes to Sentry. We've set it to leave out your account details, cookies and IP address.</li>
+        <li><strong>Your picture:</strong> it loads from GitHub, so GitHub can see your browser asking for it.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="where-heading">
+      <h2 id="where-heading">Where it's kept</h2>
+      <p>Your account is stored in the United States (Ohio), in a database run by Neon. The site runs on Google Cloud, also in Ohio, and reaches you through Cloudflare. Error reports are stored in the United States.</p>
+      <p>We don't sell your data or use it for advertising.</p>
+    </section>
+
+    <section aria-labelledby="deleting-heading">
+      <h2 id="deleting-heading">Deleting your account</h2>
+      <p>We keep your account until you delete it. Choose "Delete my account" in the account menu and it's removed from our database straight away. Our database provider can still restore it for up to 6 hours, and then it's gone.</p>
+      <p>To also remove our app from your GitHub account, go to <a href="https://github.com/settings/applications">GitHub's settings</a>, under Applications.</p>
+    </section>
+
+    <section aria-labelledby="questions-heading">
+      <h2 id="questions-heading">Questions</h2>
+      <p>Write to <a href="mailto:privacy@upskilltoai.ca">privacy@upskilltoai.ca</a>. If what we store changes, we'll update this page.</p>
+      <p>Last updated: December 31, 2026</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

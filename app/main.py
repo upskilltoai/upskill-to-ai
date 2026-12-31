@@ -102,6 +102,12 @@ def before_you_start(request: Request):
     return templates.TemplateResponse(request, "start.html", {"first_phase": first})
 
 
+# Must stay true: change it, and its date, together with what the site stores.
+@app.get("/privacy")
+def privacy(request: Request):
+    return templates.TemplateResponse(request, "privacy.html")
+
+
 @app.get("/how-it-works")
 def how_it_works(request: Request):
     first = request.app.state.curriculum.phases[0]

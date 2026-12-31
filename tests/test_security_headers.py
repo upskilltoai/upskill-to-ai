@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -11,6 +14,10 @@ def test_security_headers_present_on_every_response():
     assert response.headers["x-frame-options"] == "DENY"
     assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"
     assert "default-src 'self'" in response.headers["content-security-policy"]
+    assert response.headers["cross-origin-opener-policy"] == "same-origin"
+    assert response.headers["permissions-policy"] == (
+        "camera=(), microphone=(), geolocation=()"
+    )
 
 
 def test_security_headers_apply_to_json_routes_too():
@@ -58,3 +65,15 @@ def test_the_only_outside_script_allowed_is_cloudflare_web_analytics():
     # Exact, so allowing another host, or 'unsafe-inline', is a deliberate act.
     assert directives["script-src"] == "'self' https://static.cloudflareinsights.com"
     assert directives["default-src"] == "'self'"
+
+
+def test_forms_submit_only_to_this_site():
+    policy = client.get("/").headers["content-security-policy"]
+    assert "form-action 'self'" in policy.split("; ")
+
+
+def test_no_form_leads_to_github():
+    # `form-action` could block it: every way to start a sign-in is a link.
+    for path in Path("app/templates").rglob("*.html"):
+        for form in re.findall(r"<form[^>]*>", path.read_text(encoding="utf-8")):
+            assert "/auth/login" not in form, path.name
