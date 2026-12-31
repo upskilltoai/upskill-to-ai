@@ -14,6 +14,7 @@ A request sent by script puts it in the `X-CSRF-Token` header instead.
 
 from __future__ import annotations
 
+import asyncio
 import secrets
 from urllib.parse import parse_qs
 
@@ -24,6 +25,12 @@ log = structlog.get_logger()
 
 # These only read. Nothing may change data on a GET, or this protects nothing.
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+
+# Far more than any form here needs (about 60 bytes). Without them, one signed-in
+# learner could freeze or crash the site with huge or very slow forms.
+MAX_FORM_BYTES = 10_000
+MAX_FORM_SECONDS = 5
 
 
 class CsrfRefused(Exception):
@@ -71,5 +78,24 @@ async def _given_token(request: Request) -> str:
     content_type = request.headers.get("Content-Type", "")
     if not content_type.startswith("application/x-www-form-urlencoded"):
         return ""
-    fields = parse_qs((await request.body()).decode(errors="replace"))
+    fields = parse_qs((await _read_form(request)).decode(errors="replace"))
     return fields.get("csrf_token", [""])[0]
+
+
+async def _read_form(request: Request) -> bytes:
+    """The form's bytes, or nothing if it's too big or too slow.
+
+    Counted while reading, because the size a request announces can be missing.
+    A route that needs a form's other fields can't read them again after this:
+    keep them on `request.state` here when the first such form arrives.
+    """
+    body = b""
+    try:
+        async with asyncio.timeout(MAX_FORM_SECONDS):
+            async for chunk in request.stream():
+                body += chunk
+                if len(body) > MAX_FORM_BYTES:
+                    return b""
+    except TimeoutError:
+        return b""
+    return body

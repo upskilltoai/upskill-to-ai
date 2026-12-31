@@ -28,9 +28,9 @@ app = FastAPI(
     docs_url="/docs" if _is_dev else None,
     redoc_url="/redoc" if _is_dev else None,
     openapi_url="/openapi.json" if _is_dev else None,
-    # Run before every route, so none can forget them. The learner first, so
-    # the page for a refused change can show their avatar too.
-    dependencies=[Depends(get_current_user), Depends(check_csrf)],
+    # Run before every route, so none can forget them. CSRF first: it may have
+    # to wait for a slow form, and must not hold a database connection meanwhile.
+    dependencies=[Depends(check_csrf), Depends(get_current_user)],
 )
 
 # On `app.state`, not a bare module-level variable: route handlers reach it

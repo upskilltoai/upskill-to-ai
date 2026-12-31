@@ -1,12 +1,15 @@
 """Changes need the session's token, and signing out is the first of them."""
 
+import asyncio
 import re
+from collections.abc import Iterator
 
 import pytest
 from fastapi import Depends, FastAPI, Request
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+from app.auth.current_user import get_current_user
 from app.auth.router import add_sign_in
 from app.config import Settings
 from app.csrf import CsrfRefused, check_csrf, new_csrf_token
@@ -93,6 +96,43 @@ def test_a_forgetful_new_route_is_protected(client, method):
     assert client.request(method, "/change").status_code == 403
     header = {"X-CSRF-Token": token_on_page(client)}
     assert client.request(method, "/change", headers=header).status_code == 200
+
+
+def test_a_huge_form_is_refused(client):
+    token = token_on_page(client)
+
+    # A generator: no size is announced, as an attacker might do.
+    def form() -> Iterator[bytes]:
+        yield f"csrf_token={token}".encode()
+        for _ in range(100):
+            yield b"&a=" + b"x" * 1_000
+
+    kind = {"Content-Type": "application/x-www-form-urlencoded"}
+    response = client.post("/auth/logout", content=form(), headers=kind)
+    assert response.status_code == 403
+    small = client.post("/auth/logout", data={"csrf_token": token, "a": "x" * 5_000})
+    assert small.status_code == 303
+
+
+@pytest.mark.anyio
+async def test_a_slow_form_is_given_up_on(monkeypatch):
+    monkeypatch.setattr("app.csrf.MAX_FORM_SECONDS", 0.05)
+
+    async def never_finishes() -> dict[str, object]:
+        await asyncio.sleep(60)
+        return {}
+
+    kind = (b"content-type", b"application/x-www-form-urlencoded")
+    scope = {"type": "http", "method": "POST", "path": "/", "headers": [kind]}
+    scope["session"] = {"csrf_token": "t"}
+    with pytest.raises(CsrfRefused):
+        await check_csrf(Request(scope, never_finishes))
+
+
+def test_the_form_is_checked_before_the_database_is_used():
+    # The other way round, slow forms hold every database connection.
+    order = site.router.dependencies
+    assert order.index(Depends(check_csrf)) < order.index(Depends(get_current_user))
 
 
 def test_a_visitor_without_a_session_is_refused():

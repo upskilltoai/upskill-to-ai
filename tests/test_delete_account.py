@@ -27,7 +27,7 @@ PAGE = "/auth/delete-account"
 
 
 def make_browser(session: AsyncSession | None) -> httpx2.AsyncClient:
-    app = FastAPI(dependencies=[Depends(get_current_user), Depends(check_csrf)])
+    app = FastAPI(dependencies=[Depends(check_csrf), Depends(get_current_user)])
     app.add_exception_handler(CsrfRefused, csrf_refused)  # type: ignore[arg-type]
     add_sign_in(
         app,
