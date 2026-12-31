@@ -16,7 +16,8 @@ from starlette.responses import Response
 from app.config import settings
 
 # Content-Security-Policy: what the browser is allowed to load, and from where.
-# Everything comes from this origin except one script: Cloudflare Web Analytics
+# Everything comes from this origin except learners' GitHub avatars (the header)
+# and one script: Cloudflare Web Analytics
 # (visit counts, no cookies), which Cloudflare adds to pages on their way
 # through. It's the host, not one file, because the file's path is Cloudflare's
 # to change. Its results go to this site's own /cdn-cgi/rum, which 'self'
@@ -25,7 +26,7 @@ from app.config import settings
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
     "script-src 'self' https://static.cloudflareinsights.com; "
-    "img-src 'self' data:; "
+    "img-src 'self' data: https://avatars.githubusercontent.com; "
     "object-src 'none'; "
     "base-uri 'self'; "
     "frame-ancestors 'none'"
@@ -52,6 +53,16 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "DENY"
         # Send the full URL as referrer only within this site.
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+
+        # A signed-in learner's page carries their name and CSRF token, so no
+        # shared cache may keep it. Cloudflare decides by the address, not the
+        # content: without this it could store a learner's "Not found" page for
+        # /anything.css and serve it to others. Pages only, so stylesheets and
+        # scripts stay cached.
+        if request.scope.get("session") and response.headers.get(
+            "Content-Type", ""
+        ).startswith("text/html"):
+            response.headers["Cache-Control"] = "private, no-cache"
 
         # Search engines should list the site only at its public domain.
         # Requests through the Cloudflare Worker (edge/worker.js) carry

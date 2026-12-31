@@ -3,6 +3,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.auth.current_user import get_current_user
 from app.auth.router import add_sign_in
 from app.config import settings
 from app.csrf import CsrfRefused, check_csrf
@@ -27,8 +28,9 @@ app = FastAPI(
     docs_url="/docs" if _is_dev else None,
     redoc_url="/redoc" if _is_dev else None,
     openapi_url="/openapi.json" if _is_dev else None,
-    # Runs before every route, so none can forget it.
-    dependencies=[Depends(check_csrf)],
+    # Run before every route, so none can forget them. The learner first, so
+    # the page for a refused change can show their avatar too.
+    dependencies=[Depends(get_current_user), Depends(check_csrf)],
 )
 
 # On `app.state`, not a bare module-level variable: route handlers reach it

@@ -5,6 +5,9 @@
 
 A route takes one of these as a parameter, and FastAPI fills it in before the
 route runs.
+
+`app/main.py` also runs `get_current_user` before every route, for the header's
+avatar. That's still one lookup: FastAPI runs a dependency once per request.
 """
 
 from __future__ import annotations
@@ -35,6 +38,8 @@ async def get_current_user(
         # The account was deleted, perhaps from another device, but this
         # browser's cookie is still validly signed. Sign it out.
         request.session.clear()
+    # For the header in `base.html`, which every page shares.
+    request.state.user = user
     return user
 
 

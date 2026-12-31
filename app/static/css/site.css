@@ -83,6 +83,7 @@
   --check-size: 24px;
   --progress-height: 6px;
   --header-height: 60px;
+  --account-size: 32px;
   --avatar-size: 64px;
 
 }
@@ -274,6 +275,7 @@ code {
 }
 
 .site-nav {
+  margin-right: auto; /* pushes everything after it to the right */
   display: flex;
   align-items: center;
   gap: var(--space-6);
@@ -298,11 +300,84 @@ code {
   }
 }
 
+/* Below the breakpoint the header keeps only what fits at 320px. Hidden from
+   the eye, not from screen readers. */
+@media (max-width: 819px) {
+  .site-header__inner {
+    gap: var(--space-4);
+  }
+
+  .logo__name,
+  .sign-in__with,
+  .theme-switch [data-theme-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---- Account menu -------------------------------------------------- */
+/* The browser's popover: it opens, closes and handles Escape by itself. */
+.account {
+  anchor-name: --account;
+}
+
+.account:not(.btn) {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  cursor: pointer;
+}
+
+.account__avatar {
+  display: block;
+  width: var(--account-size);
+  height: var(--account-size);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+/* An open popover is placed against the window, not the header. This is for
+   browsers without anchor positioning: the right edge of the header's content. */
+.account__menu {
+  position: fixed;
+  inset: calc(var(--header-height) + var(--space-1))
+    max(var(--space-6), calc((100% - var(--width-site)) / 2 + var(--space-6))) auto auto;
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+/* The rest hang it from the button, their right edges in line. */
+@supports (position-area: bottom span-left) {
+  .account__menu {
+    inset: auto;
+    position-anchor: --account;
+    position-area: bottom span-left;
+    margin-top: var(--space-3);
+  }
+}
+
+.account__name {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere; /* a 39-letter username on a phone */
+}
+
 /* ---- Theme switch -------------------------------------------------- */
 /* Auto -> Light -> Dark. The mark is decoration (empty alt text); the word
    says the choice. */
 .theme-switch {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -487,6 +562,11 @@ code {
 
 .btn--ghost:hover {
   border-color: var(--faint);
+}
+
+.btn--sm {
+  flex: none;
+  padding: var(--space-2) var(--space-3);
 }
 
 .btn--lg {

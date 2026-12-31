@@ -40,7 +40,7 @@
   {% set in_curriculum = request.url.path.startswith("/curriculum") %}
   <header class="site-header">
     <div class="site-header__inner">
-      <a href="/" class="logo"><span class="logo__mark" aria-hidden="true">U</span>Upskill to AI</a>
+      <a href="/" class="logo"><span class="logo__mark" aria-hidden="true">U</span><span class="logo__name">Upskill to AI</span></a>
       {# A link is added only once its page exists. #}
       <nav class="site-nav" aria-label="Main">
         <a href="/curriculum"{% if in_curriculum %} class="is-current"{% endif %}{% if request.url.path == "/curriculum" %} aria-current="page"{% endif %}>The path</a>
@@ -51,14 +51,31 @@
       <button type="button" class="theme-switch" data-theme-switch hidden>
         <span class="visually-hidden">Theme: </span><span data-theme-label>Auto</span>
       </button>
-      {# Only a signed-in learner has a token. The avatar and its menu will
-         take this button in. #}
+      {# No session exists where sign-in is switched off (app/auth/session.py),
+         and then there is nothing to offer. #}
+      {% if "session" in request.scope %}
       {% set token = csrf_token(request) %}
       {% if token %}
-      <form method="post" action="/auth/logout">
-        <input type="hidden" name="csrf_token" value="{{ token }}" />
-        <button type="submit" class="btn btn--ghost">Sign out</button>
-      </form>
+      {# Set by app/auth/current_user.py. Missing where no route ran, such as
+         an address that doesn't exist; signing out works there too. #}
+      {% set user = request.state.user %}
+      <button type="button" class="account{% if not user %} btn btn--ghost btn--sm{% endif %}" popovertarget="account-menu">
+        {% if user %}
+        <img class="account__avatar" src="{{ user.avatar_url }}" alt="Account menu" width="32" height="32" />
+        {% else %}
+        Account
+        {% endif %}
+      </button>
+      <div id="account-menu" class="account__menu" popover>
+        {% if user %}<p class="account__name">{{ user.login }}</p>{% endif %}
+        <form method="post" action="/auth/logout">
+          <input type="hidden" name="csrf_token" value="{{ token }}" />
+          <button type="submit" class="btn btn--ghost btn--sm">Sign out</button>
+        </form>
+      </div>
+      {% else %}
+      <a href="/auth/login" class="btn btn--ghost btn--sm"><span>Sign in<span class="sign-in__with"> with GitHub</span></span></a>
+      {% endif %}
       {% endif %}
     </div>
   </header>
