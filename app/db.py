@@ -61,7 +61,13 @@ class Base(DeclarativeBase):
 #
 # `hide_parameters`: a database error normally lists the values that were sent,
 # which would put a learner's details in the logs and in Sentry.
-engine = create_async_engine(settings.database_url, hide_parameters=True)
+#
+# `pool_pre_ping`: checks that a kept connection still works before using it,
+# and replaces it if not. The database closes idle ones (Neon goes to sleep),
+# and without this the next learner's page would crash.
+engine = create_async_engine(
+    settings.database_url, hide_parameters=True, pool_pre_ping=True
+)
 
 # `expire_on_commit=False` matters specifically for async. The default marks
 # every loaded attribute stale after a commit, so the next attribute read

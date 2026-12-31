@@ -18,7 +18,13 @@ export default {
     // knows which service is meant. "manual" hands any redirect back to the
     // browser rather than following it here. It's set explicitly because
     // Workers reject redirects by default from 2026-12-22.
-    const target = new URL(visitor.pathname + visitor.search, ORIGIN);
+    //
+    // Start from ORIGIN and set only the path and query, never
+    // `new URL(path, ORIGIN)`: that reads a path like "//evil.com/" as another
+    // host, and would send the visitor's session cookie there.
+    const target = new URL(ORIGIN);
+    target.pathname = visitor.pathname;
+    target.search = visitor.search;
     const forwarded = new Request(target, request);
     // Tells the app which domain the visitor asked for. Cloud Run is always
     // called at its own address, so without this the app can't tell a visit

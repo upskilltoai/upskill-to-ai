@@ -6,9 +6,9 @@ import httpx2
 import pytest
 from fastapi import FastAPI, Request
 from pydantic import SecretStr
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.auth.github import GitHubProfile, create_github_client
 from app.auth.models import User
@@ -105,6 +105,19 @@ async def test_the_callback_saves_and_remembers_the_learner(db_session):
     assert set(session) == {"user_id", "csrf_token"}
     assert session["user_id"] == str(user.id)
     assert len(session["csrf_token"]) >= 32
+
+
+async def test_a_connection_the_database_closed_is_replaced(db_session):
+    # Neon closes idle connections; the next learner must not get a crash.
+    kept = create_async_engine(
+        db_session.bind.url, pool_pre_ping=engine.sync_engine.pool._pre_ping
+    )
+    async with kept.connect() as connection:
+        pid = await connection.scalar(text("SELECT pg_backend_pid()"))
+    await db_session.execute(text("SELECT pg_terminate_backend(:p, 5000)"), {"p": pid})
+    async with kept.connect() as connection:
+        assert await connection.scalar(text("SELECT 1")) == 1
+    await kept.dispose()
 
 
 async def test_a_database_error_never_prints_the_learner(db_session):

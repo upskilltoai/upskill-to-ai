@@ -121,6 +121,17 @@ def test_a_missing_or_altered_state_is_refused(client, github, query):
     assert github.requests == []  # refused before the code was used
 
 
+@pytest.mark.parametrize("code", ["", "&code="])
+def test_a_callback_without_a_code_is_refused_not_a_crash(client, github, code):
+    # The state is right, so only the missing code can stop it. TestClient
+    # raises any crash, which would also have been a report to Sentry.
+    state = start(client)["state"]
+    response = client.get(f"/auth/callback?state={state}{code}")
+    assert response.status_code == 400
+    assert "expired" in response.text
+    assert github.requests == []
+
+
 def test_a_state_from_another_browser_is_refused(client, github):
     # The forged sign-in itself: an attacker's own valid link, opened by a victim.
     state = start(client)["state"]

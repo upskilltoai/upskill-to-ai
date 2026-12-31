@@ -72,6 +72,12 @@ async def callback(
         log.error("sign_in_refused_by_github", reason=refusal[:100])
         return _failed(request, "unavailable", status_code=503)
 
+    # GitHub always sends a code, so this address was typed or altered. Authlib
+    # would crash on it, and anyone could fill Sentry with reports that way.
+    if not request.query_params.get("code"):
+        log.warning("sign_in_link_refused", reason="missing_code")
+        return _failed(request, "expired", status_code=400)
+
     try:
         profile = await fetch_profile(request.app.state.github, request)
     except OAuthError as error:
