@@ -84,7 +84,8 @@ async def test_deleting_removes_the_learner_and_their_progress_only(db_session, 
         await phone.get(f"/pretend-sign-in/{ada}")
 
         page = await laptop.get(PAGE)
-        assert "about ada" in page.text
+        assert '<p class="account__name">ada</p>' in page.text
+        assert "backups are deleted within 30 days" in page.text
         assert await owners(db_session) == ({ada, grace}, {ada, grace})  # only asked
 
         done = await laptop.post(PAGE, data={"csrf_token": token_on(page)})

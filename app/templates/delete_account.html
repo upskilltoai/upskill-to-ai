@@ -8,7 +8,7 @@
 <div class="read">
   <header class="page-head">
     <h1>Delete your account?</h1>
-    <p class="page-head__lead">This deletes everything we store about {{ user.login }} and signs you out on every device. It can't be undone. Your GitHub account isn't affected.</p>
+    <p class="page-head__lead">This deletes your account and signs you out on every device. It can't be undone. Copies in our nightly backups are deleted within 30 days. Your GitHub account isn't affected.</p>
     <form class="hero__actions" method="post" action="/auth/delete-account">
       <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}" />
       <a class="btn btn--primary" href="/">Keep my account</a>
