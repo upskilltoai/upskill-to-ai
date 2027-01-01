@@ -57,14 +57,16 @@ updates:
     cooldown:
       default-days: 7
 
-  # The Dockerfile's base image. It's pinned by digest, which also freezes its
-  # OS packages: without this, security patches never reach the image.
+  # The base images of the app and of the nightly backup (backup/, which is
+  # built by hand, so merging its PR isn't enough: rebuild it too). Both are
+  # pinned by digest, which also freezes their OS packages: without this,
+  # security patches never reach the images.
   # Weekly, unlike the rest: python:3.14-slim is rebuilt often, so a monthly
   # PR is usually out of date before it's merged (December's was replaced
   # by a newer build while it waited, and Dependabot closed it without
   # offering the new one).
   - package-ecosystem: "docker"
-    directory: "/"
+    directories: ["/", "/backup"]
     schedule:
       interval: "weekly"
     # Only new builds of the same Python (fresh digests of python:3.14-slim).
@@ -74,6 +76,9 @@ updates:
     ignore:
       - dependency-name: "python"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # Must match production's Postgres major.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
     # No cooldown here: official Python images are rebuilt often, so a 7-day
     # wait could skip every build and the patches would never arrive. (The
     # first run did skip python:3.14-slim for exactly that reason.)

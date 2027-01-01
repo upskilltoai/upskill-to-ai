@@ -12,7 +12,7 @@
 .PHONY: help dev content uuids compile schemas \
 	db db-shell migrate migration migrate-status \
 	check check-generated styles test lint format typecheck audit \
-	docker-build og-card favicon
+	docker-build backup-rehearsal og-card favicon
 
 IMAGE := upskill-to-ai
 
@@ -120,3 +120,6 @@ favicon:  ## Render app/static/img/favicon.svg to icon-256.png and the favicon.i
 
 docker-build:  ## Build the production image on its own, to check it builds
 	@docker build -t $(IMAGE) .
+
+backup-rehearsal:  ## Dump the local database with the backup image and prove the file restores (needs `make db`)
+	@backup/rehearse.sh
