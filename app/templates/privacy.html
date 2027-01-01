@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{# Copy approved by Ranbir, 2026-12-31. It must stay true: whoever changes what
-   the site stores, logs or sends to a provider changes this page and its date.
-   Known to be coming: completed steps and nightly backups (Stage E), which
-   also end the "6 hours". #}
+{# Copy approved by Ranbir, 2026-12-31; backups, 2027-01-01. It must stay
+   true: whoever changes what the site stores, logs or sends to a provider
+   changes this page and its date.
+   "30 days" is the backup bucket's delete rule (docs/tech-stack.md, Backups).
+   Known to be coming: completed steps (Stage E). #}
 {% block title %}Privacy - Upskill to AI{% endblock %}
 {% block description %}What Upskill to AI stores when you sign in, why, where and for how long, and how to delete it.{% endblock %}
 
@@ -48,14 +49,14 @@
 
     <section aria-labelledby="deleting-heading">
       <h2 id="deleting-heading">Deleting your account</h2>
-      <p>We keep your account until you delete it. Choose "Delete my account" in the account menu and it's removed from our database straight away. Our database provider can still restore it for up to 6 hours, and then it's gone.</p>
+      <p>We keep your account until you delete it. Choose "Delete my account" in the account menu and it's removed from our database straight away. We also make a backup every night, stored with Google in Ohio and deleted after 30 days. So your details can stay in backups for up to 30 days after you delete your account, and then they're gone.</p>
       <p>To also remove our app from your GitHub account, go to <a href="https://github.com/settings/applications">GitHub's settings</a>, under Applications.</p>
     </section>
 
     <section aria-labelledby="questions-heading">
       <h2 id="questions-heading">Questions</h2>
       <p>Write to <a href="mailto:privacy@upskilltoai.ca">privacy@upskilltoai.ca</a>. If what we store changes, we'll update this page.</p>
-      <p>Last updated: December 31, 2026</p>
+      <p>Last updated: January 1, 2027</p>
     </section>
   </div>
 </div>
